@@ -4,7 +4,7 @@
 
 <h1 align="center">Stramash</h1>
 
-<p align="center"><strong>Four Scottish football games a day.</strong></p>
+<p align="center"><strong>Five Scottish football games a day.</strong></p>
 
 <p align="center">
   <a href="https://playstramash.vercel.app"><img alt="Play at playstramash.vercel.app" src="https://img.shields.io/badge/play-playstramash.vercel.app-5b2a9d?style=for-the-badge&logo=vercel&logoColor=white" /></a>
@@ -28,6 +28,7 @@ Everyone gets the same ones, and they turn over at midnight in Scotland.
 
 - **Who is it?** Guess the Premiership player from club, position, nation, age and shirt number.
 - **Grid.** Name a player who has played for both clubs since 2013.
+- **Sequences.** Three clubs from a player's career, in order. Name the fourth, for more points the fewer you see.
 - **Wall.** Sort sixteen names into four groups against the clock, then name the links.
 - **Missing vowels.** Players, clubs, grounds, nicknames and managers.
 
@@ -55,7 +56,7 @@ npm run e2e:shots   # screenshots of every screen, into e2e/screenshots/
 | `app/`, `components/`, `hooks/` | The site |
 | `lib/` | Each game's rules, shared by the browser and the server |
 | `lib/server/` | Marking. Only this code reads the answers |
-| `data/game/` | What the games are drawn from: players, squads, walls and the year's schedule |
+| `data/game/` | What the games are drawn from: players, squads, careers, walls and the year's schedule |
 | `public/names/` | The names the boxes suggest. No clubs, as these go to the browser |
 | `scripts/schedule.ts` | Deals the year |
 | `pipeline/` | Python that fetches, checks and builds the data |
@@ -65,7 +66,7 @@ npm run e2e:shots   # screenshots of every screen, into e2e/screenshots/
 
 ```bash
 ./rebuild.sh         # rebuilds data/game/ and public/names/ from what's saved
-npm run schedule     # deals the days still to come again
+npm run schedule     # deals the days still to come again; name a game to deal only that one
 ```
 
 `rebuild.sh` needs Python 3 and `xz`, and no network. It fails if any wall doesn't
@@ -88,6 +89,7 @@ read them first. `wp.py` makes one Wikipedia request at a time and waits when to
 - Every player and club pair is compared with the player's own career record.
 - Thistle players are compared with The Thistle Archive.
 - Two men with the same name are split by hand in `build3.py`.
+- Every club in a Sequences question is backed by the club's own season pages or the player's career table, and no other player on file went from the same three to a different fourth.
 - Pairs that can't be settled are marked unsure, and never cost a shot.
 
 Inverness since 2018 and Hamilton in 2013–14 have no appearance tables, so they

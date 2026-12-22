@@ -14,7 +14,7 @@ const origin = process.env.VERCEL ? "https://playstramash.vercel.app" : "http://
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { default: "Stramash", template: "%s · Stramash" },
-  description: "Four Scottish football games a day.",
+  description: "Five Scottish football games a day.",
   openGraph: { siteName: "Stramash", type: "website" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "Stramash" },

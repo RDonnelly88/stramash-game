@@ -30,7 +30,9 @@ test("the theme and the sound stay as they're left", async ({ page }) => {
 });
 
 test("nothing is wider than the screen", async ({ page }) => {
-  for (const path of ["/", "/grid", "/wall", "/vowels", "/stats", "/past", "/data", "/nowhere"]) {
+  // As narrow as a phone gets; the desktop run is the same pages at full width
+  if (page.viewportSize()!.width < 600) await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/", "/grid", "/sequences", "/wall", "/vowels", "/stats", "/past", "/data", "/nowhere"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

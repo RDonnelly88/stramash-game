@@ -1,7 +1,7 @@
 /**
  * Deals a year of puzzles into data/game/schedule.json. Days up to today are
  * kept as they were played; everything after is dealt again from the data as
- * it now stands. Walls aren't dealt here: they're played in the order
+ * it now stands. Name a game (`npm run schedule sequences`) to deal only that one again. Walls aren't dealt here: they're played in the order
  * `pipeline/walls.py` writes them.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -9,20 +9,24 @@ import { CLUBS } from "../lib/clubs";
 import { fold } from "../lib/names";
 import { dayNumber, hash, londonDate, rounds, shuffled } from "../lib/puzzle";
 import { players, squad } from "../lib/server/data";
-import type { Schedule, Theme, VowelsClue } from "../lib/server/schedule";
+import type { Career, Schedule, Theme, VowelsClue } from "../lib/server/schedule";
+import { QUESTIONS } from "../lib/sequences";
 import { consonants } from "../lib/vowels";
 
 const FILE = "data/game/schedule.json";
 const DAYS = 365;
-const before: Schedule = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { who: [], grid: [], vowels: [] };
-const kept = process.argv.includes("--afresh") ? 0 : Math.min(Math.max(0, dayNumber(londonDate(new Date()))), before.who.length);
+const before: Schedule = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { who: [], grid: [], vowels: [], sequences: [] };
+const only = process.argv.slice(2).filter((a) => a in before || a === "sequences");
+const played = process.argv.includes("--afresh") ? 0 : Math.max(0, dayNumber(londonDate(new Date())));
+/** The days of a game that stay as they are: those played, or all of them if it isn't one being dealt. */
+const keep = <K extends keyof Schedule>(game: K) => (before[game] ?? []).slice(0, only.length > 0 && !only.includes(game) ? DAYS : played) as Schedule[K];
 
 const appearances = new Map<string, number>();
 for (const p of players) appearances.set(p.name, Math.max(p.apps, appearances.get(p.name) ?? 0));
 
 /** Who is it? asks for players who've been about: enough games that a fan has a fair chance. */
 const KNOWN = 40;
-const who = before.who.slice(0, kept);
+const who = keep("who");
 const faces = squad.filter((p) => (appearances.get(p.id) ?? 0) >= KNOWN).map((p) => p.id);
 for (const id of rounds(faces, "who")) {
   if (who.length >= DAYS) break;
@@ -34,7 +38,7 @@ for (const id of rounds(faces, "who")) {
 const FIT = 6;
 const fit = (a: number, b: number) => players.filter((p) => p.clubs.includes(a) && p.clubs.includes(b)).length;
 const shared = CLUBS.map((_, a) => CLUBS.map((__, b) => (a === b ? 0 : fit(a, b))));
-const grid = before.grid.slice(0, kept);
+const grid = keep("grid");
 const squaresOf = (g: { rows: number[]; cols: number[] }) => g.rows.flatMap((r) => g.cols.map((c) => [r, c].toSorted((a, b) => a - b).join()));
 for (let deal = 0; grid.length < DAYS; deal++) {
   const picked = shuffled([...CLUBS.keys()], `${deal}:grid`).slice(0, 6);
@@ -101,7 +105,7 @@ const clueDeals = new Map([...byTheme].map(([t, { q }]) => [t, rounds(q.map((c) 
 /** Eight themes a day, three clues to each: more than two minutes' worth. */
 const HALF = 4;
 const CLUES = 3;
-const vowels = before.vowels.slice(0, kept);
+const vowels = keep("vowels");
 while (vowels.length < DAYS) {
   const otherToday = new Set<string>();
   while (otherToday.size < HALF) otherToday.add(otherDeal.next().value!.split("#")[0]);
@@ -120,6 +124,26 @@ while (vowels.length < DAYS) {
   );
 }
 
+/** Three careers a day, the best-known player first. Nobody comes up twice in a fortnight, nor an answer twice in a day. */
+type CareerRow = [name: string, apps: number, clubs: Career["c"]];
+const careers = JSON.parse(readFileSync("data/game/careers.json", "utf8")) as CareerRow[];
+const keyOf = ([p, , c]: CareerRow) => [p, ...c.map(([club]) => club)].join("|");
+const byKey = new Map(careers.map((r) => [keyOf(r), r]));
+const careerDeal = rounds([...byKey.keys()], "careers");
+const REST = 14;
+const sequences = keep("sequences");
+const waiting: CareerRow[] = [];
+while (sequences.length < DAYS) {
+  const lately = new Set(sequences.slice(-REST).flatMap((day) => day.map((q) => q.p)));
+  const today: CareerRow[] = [];
+  while (today.length < QUESTIONS) {
+    const next = waiting.findIndex(([p, , c]) => !lately.has(p) && !today.some((t) => t[0] === p || t[2][3][0] === c[3][0]));
+    if (next < 0) waiting.push(byKey.get(careerDeal.next().value!)!);
+    else today.push(...waiting.splice(next, 1));
+  }
+  sequences.push(today.toSorted((a, b) => b[1] - a[1]).map(([p, , c]) => ({ p, c })));
+}
+
 const lines = (list: unknown[]) => `[\n${list.map((x) => JSON.stringify(x)).join(",\n")}\n]`;
-writeFileSync(FILE, `{\n"who": ${lines(who)},\n"grid": ${lines(grid)},\n"vowels": ${lines(vowels)}\n}\n`);
-console.log(`${DAYS} days written, the first ${kept} kept. ${faces.length} players to guess.`);
+writeFileSync(FILE, `{\n"who": ${lines(who)},\n"grid": ${lines(grid)},\n"vowels": ${lines(vowels)},\n"sequences": ${lines(sequences)}\n}\n`);
+console.log(`${DAYS} days written${only.length > 0 ? `, only ${only.join(" and ")} dealt again` : ""}, the first ${played} kept. ${faces.length} players to guess, ${careers.length} careers.`);

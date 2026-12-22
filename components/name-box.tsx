@@ -7,8 +7,8 @@ import { idOf, suggest, type Named } from "@/lib/names";
 const NOBODY: ReadonlySet<string> = new Set();
 
 /**
- * Types a player's name and picks them from the few it could be. It never
- * says which clubs anyone had: two men of one name are told apart some other way.
+ * Types a name, a player's or a club's, and picks it from the few it could be. It
+ * never says which clubs anyone had: two men of one name are told apart some other way.
  */
 export function NameBox({
   ref,
@@ -17,6 +17,7 @@ export function NameBox({
   least,
   label,
   placeholder,
+  list = "Players",
   onPick,
 }: {
   ref?: Ref<HTMLInputElement>;
@@ -27,6 +28,8 @@ export function NameBox({
   least: number;
   label: string;
   placeholder: string;
+  /** What the suggestions are */
+  list?: string;
   onPick: (id: string) => void;
 }) {
   const id = useId();
@@ -83,7 +86,7 @@ export function NameBox({
       <ul
         id={`${id}-list`}
         role="listbox"
-        aria-label="Players"
+        aria-label={list}
         className={cn("absolute inset-x-0 top-[58px] z-10 max-h-72 overflow-auto rounded-xl border-2 border-edge bg-card p-1 shadow-[0_4px_0_var(--line)]", hits.length === 0 && "hidden")}
       >
         {hits.map((p, i) => (

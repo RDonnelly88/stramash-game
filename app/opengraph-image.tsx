@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Stramash: four Scottish football games a day.";
+export const alt = "Stramash: five Scottish football games a day.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -32,7 +32,7 @@ export default async function Image() {
             </span>
           ))}
         </div>
-        <div style={{ fontSize: 54, marginTop: 24, color: "#ff9ed2" }}>Four Scottish football games a day</div>
+        <div style={{ fontSize: 54, marginTop: 24, color: "#ff9ed2" }}>Five Scottish football games a day</div>
         <div style={{ display: "flex", gap: 20, marginTop: 56 }}>
           {TILES.map((c, i) => (
             <div key={i} style={{ width: 96, height: 96, borderRadius: 20, background: c, border: `6px solid ${INK}`, boxShadow: `0 8px 0 ${INK}` }} />

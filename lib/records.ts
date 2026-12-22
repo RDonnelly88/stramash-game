@@ -4,10 +4,11 @@
  * player finished, keyed by day. Nothing is kept as a running tally.
  */
 import { SQUARES } from "./grid";
+import { MAX as SEQUENCES_MAX } from "./sequences";
 import { MAX as WALL_MAX } from "./wall";
 import { GUESSES } from "./who";
 
-export type GameKey = "who" | "grid" | "wall" | "vowels";
+export type GameKey = "who" | "grid" | "sequences" | "wall" | "vowels";
 
 /** What a finished day scored, or null for a player never found. */
 export type History = Map<number, number | null>;
@@ -29,13 +30,15 @@ type Game = {
 const mean = (scores: number[]) => (scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–");
 const best = (scores: number[]) => (scores.length ? Math.max(...scores) : "–");
 
+/** Two of the three from a couple of clubs. */
+const SEQUENCES_TOP = 9;
 /** Right in two minutes. Few get here. */
 const VOWELS_TOP = 15;
 
 export const GAMES: Record<GameKey, Game> = {
   who: {
     title: "Who is it?",
-    short: "Who is it?",
+    short: "Who?",
     href: "/",
     own: (scores) => [
       { label: "Found", value: scores.length },
@@ -54,6 +57,17 @@ export const GAMES: Record<GameKey, Game> = {
     ],
     mark: (s) => ({ text: String(s), tone: s === SQUARES ? "top" : "done" }),
     result: (s) => `${s}/${SQUARES}`,
+  },
+  sequences: {
+    title: "Sequences",
+    short: "Sequences",
+    href: "/sequences",
+    own: (scores) => [
+      { label: "Best", value: best(scores) },
+      { label: "Average", value: mean(scores) },
+    ],
+    mark: (s) => ({ text: String(s), tone: s! >= SEQUENCES_TOP ? "top" : "done" }),
+    result: (s) => `${s}/${SEQUENCES_MAX}`,
   },
   wall: {
     title: "The wall",

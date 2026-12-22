@@ -33,9 +33,9 @@ export function SiteHeader() {
                 key={k}
                 href={href}
                 aria-current={here ? "page" : undefined}
-                className={cn("display relative grid min-h-11 place-items-center rounded-full px-[clamp(9px,3vw,14px)] text-[clamp(17px,4.9vw,20px)]", here ? "text-ink" : "hover:bg-white/15")}
+                className={cn("display relative grid min-h-11 place-items-center rounded-full px-[clamp(6px,2.1vw,14px)] text-[clamp(14.5px,4.25vw,20px)]", here ? "text-ink" : "hover:bg-white/15")}
               >
-                {/* One pill for all four, so it slides from game to game */}
+                {/* One pill for them all, so it slides from game to game */}
                 {here && <motion.span layoutId="here" aria-hidden className="absolute inset-0 rounded-full bg-pink" transition={{ type: "spring", stiffness: 480, damping: 34 }} />}
                 <span className="relative">{short}</span>
               </Link>

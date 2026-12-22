@@ -11,5 +11,6 @@ python3 ../pipeline/build3.py > build3.log
 python3 ../pipeline/setboards.py
 python3 ../pipeline/walls.py & proving=$!
 python3 ../pipeline/sitegen.py
+python3 ../pipeline/sequences.py
 wait $proving
 cp players3.json boards.json ../data/

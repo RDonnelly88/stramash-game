@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import SCHEDULE from "@/data/game/schedule.json" with { type: "json" };
+import { SCOTTISH } from "@/lib/clubs";
 import { fold, idOf, type Named } from "@/lib/names";
 import { players, squadById, walls } from "@/lib/server/data";
 import { fits } from "@/lib/server/grid";
@@ -12,7 +13,7 @@ const YEAR = Array.from({ length: 365 }, (_, i) => i + 1);
 
 describe("the year of puzzles", () => {
   it("has a puzzle for every game every day", () => {
-    for (const list of [SCHEDULE.who, SCHEDULE.grid, SCHEDULE.vowels, walls]) expect(list).toHaveLength(365);
+    for (const list of [SCHEDULE.who, SCHEDULE.grid, SCHEDULE.vowels, SCHEDULE.sequences, walls]) expect(list).toHaveLength(365);
   });
 
   it("asks for players in the squads, and nobody twice in three months", () => {
@@ -36,6 +37,30 @@ describe("the year of puzzles", () => {
       for (const g of wall) if (g.h) g.m.forEach((name, i) => expect(fold(name)).toContain(g.h![i]));
     }
     expect(new Set(walls.map((w) => JSON.stringify(w.flatMap((g) => g.m).toSorted()))).size).toBe(walls.length);
+  });
+
+  it("has careers that run in order, end at a club that can be named, and have one answer", () => {
+    const next = new Map<string, string>();
+    for (const day of SCHEDULE.sequences) {
+      expect(day).toHaveLength(3);
+      for (const { p, c } of day) {
+        const clubs = c.map(([club]) => String(club));
+        expect(new Set(clubs).size, p).toBe(4);
+        expect(SCOTTISH.some((s) => s.n === clubs[3]), clubs[3]).toBe(true);
+        for (let i = 1; i < 4; i++) expect(Number(c[i][1]), p).toBeGreaterThanOrEqual(Number(c[i - 1][1]));
+        const seen = clubs.slice(0, 3).join();
+        expect(next.get(seen) ?? clubs[3], seen).toBe(clubs[3]);
+        next.set(seen, clubs[3]);
+      }
+    }
+  });
+
+  it("asks about nobody's career twice in a fortnight", () => {
+    SCHEDULE.sequences.forEach((day, i) => {
+      const lately = SCHEDULE.sequences.slice(Math.max(0, i - 14), i).flatMap((d) => d.map((q) => q.p));
+      for (const { p } of day) expect(lately).not.toContain(p);
+      expect(new Set(day.map((q) => q.p)).size).toBe(3);
+    });
   });
 
   it("has clues with the right letters in them, none twice in a day and none with the real gaps", () => {

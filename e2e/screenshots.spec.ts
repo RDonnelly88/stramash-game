@@ -1,7 +1,7 @@
 import { test, type Page } from "@playwright/test";
 import { squad } from "../lib/server/data";
 import { clubsAt } from "../lib/server/grid";
-import { whoOn, wallOn } from "../lib/server/schedule";
+import { sequencesOn, whoOn, wallOn } from "../lib/server/schedule";
 import { cluesOn } from "../lib/server/vowels";
 import { CLUBS } from "../lib/clubs";
 import { split } from "../lib/names";
@@ -49,6 +49,29 @@ for (const theme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Give up" }).click();
       await page.locator("summary").first().click();
       await snap(page, "grid-over", project.name);
+    });
+
+    test("sequences", async ({ page }, { project }) => {
+      const answers = sequencesOn(today()).map((q) => q.c[3][0]);
+      await page.goto("/sequences");
+      await page.getByRole("button", { name: "Next club" }).waitFor();
+      await snap(page, "sequences", project.name);
+      await page.getByRole("button", { name: "Next club" }).click();
+      await page.getByText("3 points").waitFor();
+      await name(page, "Brechin City");
+      await page.getByText("Not Brechin City.").waitFor();
+      await snap(page, "sequences-wrong", project.name);
+      await name(page, answers[0]);
+      await page.getByRole("button", { name: "Next", exact: true }).waitFor();
+      await snap(page, "sequences-right", project.name);
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await name(page, answers[1]);
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      for (const ask of ["Next club", "Next club", "Show the player", "Give up"]) {
+        await page.getByRole("button", { name: ask }).click();
+      }
+      await page.getByRole("button", { name: "Share" }).waitFor();
+      await snap(page, "sequences-over", project.name);
     });
 
     test("the wall", async ({ page }, { project }) => {

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Stramash",
     short_name: "Stramash",
-    description: "Four Scottish football games a day.",
+    description: "Five Scottish football games a day.",
     start_url: "/",
     scope: "/",
     display: "standalone",
