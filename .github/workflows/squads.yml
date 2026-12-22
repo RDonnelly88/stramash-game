@@ -1,0 +1,49 @@
+# Takes transfers into Who is it? from Wikipedia, twice a week. Changes hold from the next day, so
+# the day being played stays as it is. The push to main puts it live, so everything's checked first;
+# a run that fails changes nothing.
+name: Squads
+
+on:
+  schedule:
+    - cron: "17 4 * * 1,5" # Monday and Friday, early morning in the UK
+  workflow_dispatch:
+
+concurrency:
+  group: squads
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - name: Fetch the squads
+        run: python3 pipeline/refresh_squads.py
+      - name: Deal again the days whose answer has left
+        run: npm run schedule who
+      - name: Check
+        run: npm run check && python3 -m unittest discover pipeline
+      - name: Build
+        run: npm run build
+      - name: Commit what changed
+        run: |
+          git config user.name RDonnelly88
+          git config user.email 22080740+RDonnelly88@users.noreply.github.com
+          if git diff --quiet data/game public/names; then
+            echo "The squads haven't changed."
+          else
+            git add data/game public/names
+            git commit -m "Take the squads as of $(date -u +%F)"
+            git push
+          fi

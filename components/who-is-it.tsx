@@ -11,6 +11,7 @@ import { PlayDay } from "@/components/play-day";
 import { useDayGame } from "@/hooks/use-day-game";
 import { useNames } from "@/hooks/use-names";
 import { cn } from "@/lib/cn";
+import { inSquadOn } from "@/lib/names";
 import { playEnd, playFlips, playWin } from "@/lib/sound";
 import { whoSquares, type Clue, type WhoRecord } from "@/lib/who";
 
@@ -23,7 +24,7 @@ export function WhoIsIt() {
 
 function Loaded({ day }: { day: number }) {
   const { game, failed, send } = useDayGame("who", day);
-  const names = useNames("now");
+  const names = useNames("now").filter(inSquadOn(day));
   // The guess made on this visit, whose clues turn over; earlier ones are just there
   const [turned, setTurned] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);

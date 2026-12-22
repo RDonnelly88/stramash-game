@@ -24,7 +24,7 @@ const GAPS = [
   `${count.format(pairs.unsure)} player and club pairs are uncertain. They never cost a shot.`,
   "Sequences only asks about careers where every club is backed up twice over.",
   "Falkirk, Livingston and St Johnstone have no table yet this season.",
-  "Squads are as fresh as Wikipedia, mostly August to November 2026.",
+  "Squads are checked against Wikipedia twice a week.",
 ];
 
 export default function DataPage() {

@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { CLUBS } from "../lib/clubs";
 import { fold } from "../lib/names";
 import { dayNumber, hash, londonDate, rounds, shuffled } from "../lib/puzzle";
-import { players, squad } from "../lib/server/data";
+import { players, squadOn } from "../lib/server/data";
 import type { Career, Schedule, Theme, VowelsClue } from "../lib/server/schedule";
 import { QUESTIONS } from "../lib/sequences";
 import { consonants, subject } from "../lib/vowels";
@@ -18,20 +18,38 @@ const DAYS = 365;
 const before: Schedule = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { who: [], grid: [], vowels: [], sequences: [] };
 const only = process.argv.slice(2).filter((a) => a in before || a === "sequences");
 const played = process.argv.includes("--afresh") ? 0 : Math.max(0, dayNumber(londonDate(new Date())));
+const dealing = (game: string) => only.length === 0 || only.includes(game);
 /** The days of a game that stay as they are: those played, or all of them if it isn't one being dealt. */
-const keep = <K extends keyof Schedule>(game: K) => (before[game] ?? []).slice(0, only.length > 0 && !only.includes(game) ? DAYS : played) as Schedule[K];
+const keep = <K extends keyof Schedule>(game: K) => (before[game] ?? []).slice(0, dealing(game) ? played : DAYS) as Schedule[K];
 
 const appearances = new Map<string, number>();
 for (const p of players) appearances.set(p.name, Math.max(p.apps, appearances.get(p.name) ?? 0));
 
 /** Who is it? asks for players who've been about: enough games that a fan has a fair chance. */
 const KNOWN = 40;
-const who = keep("who");
+/** Days before anyone can be the answer again. */
+const AGAIN = 90;
+const squad = squadOn(played + 1);
 const faces = squad.filter((p) => (appearances.get(p.id) ?? 0) >= KNOWN).map((p) => p.id);
-for (const id of rounds(faces, "who")) {
-  if (who.length >= DAYS) break;
-  // Nobody comes up again within three months, across the join between one round and the next
-  if (!who.slice(-90).includes(id)) who.push(id);
+const here = new Set(squad.map((p) => p.id));
+const who = keep("who");
+const were = process.argv.includes("--afresh") ? [] : before.who;
+while (who.length < DAYS) {
+  const day = who.length;
+  const recent = new Set(who.slice(-AGAIN));
+  // Days to come keep who they had, unless he's left, so a move doesn't turn over the year
+  if (here.has(were[day]) && !recent.has(were[day])) {
+    who.push(were[day]);
+    continue;
+  }
+  // Otherwise whoever isn't due for longest, and of those whoever's been the answer least
+  const due = (id: string) => (were.indexOf(id, day) + DAYS + 1) % (DAYS + 1);
+  const times = (id: string) => who.filter((w) => w === id).length;
+  const [next] = shuffled(faces, `who:${day}`)
+    .filter((id) => !recent.has(id))
+    .toSorted((x, y) => due(y) - due(x) || times(x) - times(y));
+  if (!next) throw new Error(`Nobody's free to be the answer on day ${day + 1}`);
+  who.push(next);
 }
 
 /** Every square has at least this many who fit. */
@@ -88,9 +106,9 @@ const others: { t: string; hat: number; q: Clue[] }[] = [
   { t: "Scottish clubs", hat: 3, q: plain(LISTS.clubs) },
   { t: "Grounds", hat: 2, q: pairs(LISTS.grounds) },
   { t: "Ground and club", hat: 2, q: pairs(LISTS.grounds).map((g) => ({ a: `${g.a} and ${g.n}` })) },
-  { t: "Player and club, autumn 2026", hat: 4, q: squad.filter((p) => knownNames.has(p.id)).map((p) => ({ a: `${p.id} and ${p.club}` })) },
+  { t: "Player and club, 2026–27", hat: 4, q: squad.filter((p) => knownNames.has(p.id)).map((p) => ({ a: `${p.id} and ${p.club}` })) },
   { t: "Club nicknames", hat: 1, q: pairs(LISTS.nick) },
-  { t: "Managers, December 2026", hat: 1, q: pairs(LISTS.man) },
+  { t: "Managers, 2026–27", hat: 1, q: pairs(LISTS.man) },
   { t: "Managed Scotland", hat: 1, q: plain(LISTS.sco) },
   { t: "20 league goals in a season", hat: 1, q: plain(LISTS.goals) },
 ];

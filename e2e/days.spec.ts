@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { squad } from "../lib/server/data";
+import { squadPlayer } from "../lib/server/data";
 import { whoOn } from "../lib/server/schedule";
 import { name, today } from "./play";
 
 test("a day caught up on counts, but not towards a streak", async ({ page }) => {
   test.skip(today() < 2, "There's no earlier day yet");
-  const yesterday = squad.find((p) => p.id === whoOn(today() - 1))!;
+  const yesterday = squadPlayer(whoOn(today() - 1), today() - 1)!;
   await page.goto("/past");
   await page.getByRole("link", { name: "Who is it?" }).last().waitFor();
   await page.getByRole("main").getByRole("link", { name: "Who is it?" }).first().click();

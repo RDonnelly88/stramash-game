@@ -1,6 +1,11 @@
 /** Someone who can be named in a game. Nothing here says which clubs they had. */
 export type Named = { n: string; h?: string; k?: string };
 
+/** Someone in the squads now or since the first day: suggested from day `f`, or always, until the day before `u`, or still. */
+export type SquadName = Named & { f?: number; u?: number };
+
+export const inSquadOn = (day: number) => (p: SquadName) => (p.f ?? 1) <= day && day < (p.u ?? Infinity);
+
 /** What a player is called in a record: the name, and what tells two men of the same name apart. */
 export const idOf = (p: { n: string; h?: string }) => (p.h ? `${p.n} (${p.h})` : p.n);
 

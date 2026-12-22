@@ -77,7 +77,13 @@ To find new walls, run `python3 ../pipeline/walls.py find 355` from `work/`. Tha
 writes every wall again in a new order, days already played included, so once people
 are playing keep those at the top of `data/game/walls.json`.
 
-There is no one command to fetch fresh data yet. Each fetch script in `pipeline/` runs
+The squads keep themselves up to date. Every Monday and Friday
+`.github/workflows/squads.yml` runs `pipeline/refresh_squads.py`, which takes any moves
+from Wikipedia from the next day on, deals again the days whose answer has left, and
+puts it live if every check passes. A club whose list looks wrong keeps the one it had.
+Add `--dry-run` to see what would change. The clubs in it need changing each summer.
+
+There is no one command for the rest of the data yet. Each fetch script in `pipeline/` runs
 from `work/`, which `rebuild.sh` fills. Roughly in order: `seasons.py`, `full.py`,
 `cats.py`, `cand.py`, `build2_run.py`, `allbox.py`, `newbox.py`, `careers.py`, then
 `build3.py`. They were run by hand, some more than once, so expect to

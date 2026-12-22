@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import SCHEDULE from "@/data/game/schedule.json" with { type: "json" };
 import { SCOTTISH } from "@/lib/clubs";
-import { fold, idOf, type Named } from "@/lib/names";
-import { players, squadById, walls } from "@/lib/server/data";
+import { type Named, fold, idOf, inSquadOn } from "@/lib/names";
+import { players, squadOn, walls } from "@/lib/server/data";
 import { fits } from "@/lib/server/grid";
 import { cluesOn } from "@/lib/server/vowels";
 import { consonants, subject } from "@/lib/vowels";
@@ -16,9 +16,9 @@ describe("the year of puzzles", () => {
     for (const list of [SCHEDULE.who, SCHEDULE.grid, SCHEDULE.vowels, SCHEDULE.sequences, walls]) expect(list).toHaveLength(365);
   });
 
-  it("asks for players in the squads, and nobody twice in three months", () => {
+  it("asks for players in the squads on the day, and nobody twice in three months", () => {
     SCHEDULE.who.forEach((id, i) => {
-      expect(squadById.has(id), id).toBe(true);
+      expect(squadOn(i + 1).some((p) => p.id === id), `day ${i + 1}, ${id}`).toBe(true);
       expect(SCHEDULE.who.slice(Math.max(0, i - 90), i)).not.toContain(id);
     });
   });
@@ -100,7 +100,8 @@ describe("the names sent to the browser", () => {
     const all = list("all");
     expect(new Set(all.map(idOf)).size).toBe(all.length);
     expect(new Set(all.map(idOf))).toEqual(new Set(players.map((p) => p.id)));
-    expect(new Set(list("now").map(idOf))).toEqual(new Set(squadById.keys()));
+    for (const day of YEAR) expect(new Set(list("now").filter(inSquadOn(day)).map(idOf))).toEqual(new Set(squadOn(day).map((p) => p.id)));
     for (const p of all) expect(Object.keys(p).every((k) => ["n", "h", "k"].includes(k))).toBe(true);
+    for (const p of list("now")) expect(Object.keys(p).every((k) => ["n", "f", "u"].includes(k))).toBe(true);
   });
 });

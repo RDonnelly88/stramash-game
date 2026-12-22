@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { Named } from "@/lib/names";
+import type { SquadName } from "@/lib/names";
 
-const fetched = new Map<string, Promise<Named[]>>();
+const fetched = new Map<string, Promise<SquadName[]>>();
 
-/** The names a box can suggest: everyone since 2013, or the squads now. Fetched once and kept for the visit. */
+/** The names a box can suggest: everyone since 2013, or the squads. Fetched once and kept for the visit. */
 export function useNames(list: "all" | "now") {
-  const [names, setNames] = useState<Named[]>([]);
+  const [names, setNames] = useState<SquadName[]>([]);
   useEffect(() => {
     let live = true;
     let names = fetched.get(list);

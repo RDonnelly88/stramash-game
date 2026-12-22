@@ -1,7 +1,7 @@
 /** Who is it?, on the server: the player stays here until the day is over. */
 import { dateOfDay } from "../puzzle";
 import { GUESSES, readWho, type Clue, type WhoRecord, type WhoView } from "../who";
-import { squadById, type SquadPlayer } from "./data";
+import { squadPlayer, type SquadPlayer } from "./data";
 import { pastDays } from "./day";
 import { whoOn } from "./schedule";
 
@@ -30,8 +30,8 @@ function clues(guess: SquadPlayer, answer: SquadPlayer, date: string): Clue[] {
 }
 
 export function whoView(day: number, record: WhoRecord): WhoView | null {
-  const answer = squadById.get(whoOn(day))!;
-  const guesses = record.guesses.map((id) => squadById.get(id));
+  const answer = squadPlayer(whoOn(day), day)!;
+  const guesses = record.guesses.map((id) => squadPlayer(id, day));
   if (guesses.includes(undefined) || new Set(record.guesses).size < guesses.length) return null;
   const date = dateOfDay(day);
   const found = guesses.includes(answer);

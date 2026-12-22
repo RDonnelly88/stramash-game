@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { squad } from "@/lib/server/data";
+import { squadOn } from "@/lib/server/data";
 import { whoOn } from "@/lib/server/schedule";
 import { ageOn, whoHistory, whoView } from "@/lib/server/who";
 import { GUESSES, readWho } from "@/lib/who";
 
+const squad = squadOn(1);
 const answer = squad.find((p) => p.id === whoOn(1))!;
 const others = squad.filter((p) => p !== answer).map((p) => p.id);
 

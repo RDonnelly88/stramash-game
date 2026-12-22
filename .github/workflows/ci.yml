@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests (vitest)
         run: npm run test
 
+      - name: Squad refresh tests (unittest)
+        run: python3 -m unittest discover pipeline
+
   browser:
     runs-on: ubuntu-latest
     steps:

@@ -1,5 +1,5 @@
 import { test, type Page } from "@playwright/test";
-import { squad } from "../lib/server/data";
+import { squadOn } from "../lib/server/data";
 import { clubsAt } from "../lib/server/grid";
 import { sequencesOn, whoOn, wallOn } from "../lib/server/schedule";
 import { cluesOn } from "../lib/server/vowels";
@@ -22,7 +22,7 @@ for (const theme of ["light", "dark"] as const) {
 
     test("who is it", async ({ page }, { project }) => {
       const answer = whoOn(today());
-      const others = squad.filter((p) => p.id !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
+      const others = squadOn(today()).filter((p) => p.id !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
       await page.goto("/");
       await page.getByText("8 guesses left").waitFor();
       await snap(page, "who", project.name);

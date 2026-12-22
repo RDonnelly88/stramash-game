@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { squad } from "../lib/server/data";
+import { squadOn } from "../lib/server/data";
 import { whoOn } from "../lib/server/schedule";
 import { name, today } from "./play";
 
-const answer = squad.find((p) => p.id === whoOn(today()))!;
-const others = squad.filter((p) => p !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
+const answer = squadOn(today()).find((p) => p.id === whoOn(today()))!;
+const others = squadOn(today()).filter((p) => p !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
 
 test("a guess is marked, kept over a reload, and the right one ends the day", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

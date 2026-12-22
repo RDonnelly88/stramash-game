@@ -47,4 +47,8 @@ json.dump(dict(backed=ok,pairs=n,unsure=un,tableOnly=sum(len({z[0] for z in p['s
 NAMES=ROOT+'/public/names/';os.makedirs(NAMES,exist_ok=True)
 entry=lambda r:{'n':r[0],**({'h':r[3]} if r[3] else {}),**({'k':r[4]} if r[4] else {})}
 def write(fn,L):open(NAMES+fn,'w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in L)+'\n]\n')
-write('all.json',[entry(r) for r in sorted(rows,key=lambda r:(-r[2],r[0]))]);write('now.json',[{'n':x[0]} for x in sorted(json.load(open(PUB+'squads.json')),key=lambda x:f(x[0]))])
+write('all.json',[entry(r) for r in sorted(rows,key=lambda r:(-r[2],r[0]))])
+# With the days each is suggested for, as the squads change
+from pathlib import Path
+from refresh_squads import suggestions,write as save
+save(Path(NAMES+'now.json'),suggestions(json.load(open(PUB+'squads.json'))))
