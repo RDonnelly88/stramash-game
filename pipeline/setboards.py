@@ -1,5 +1,5 @@
 import json,itertools as I,sys
-sys.argv=['x'];from hard import cats,P,f,sur
+from walls import cats,P,f,sur
 S=json.load(open('short.json'))
 def find(*t):return next(s for s in S if s[0]==list(t))
 PF='Played for '

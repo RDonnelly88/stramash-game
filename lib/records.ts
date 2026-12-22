@@ -1,0 +1,105 @@
+/**
+ * Each game's record as numbers: what's under a finished day, and what My
+ * stats shows for all of them. A record is the server's marking of the days a
+ * player finished, keyed by day. Nothing is kept as a running tally.
+ */
+import { SQUARES } from "./grid";
+import { MAX as WALL_MAX } from "./wall";
+import { GUESSES } from "./who";
+
+export type GameKey = "who" | "grid" | "wall" | "vowels";
+
+/** What a finished day scored, or null for a player never found. */
+export type History = Map<number, number | null>;
+type Stat = { label: string; value: string | number };
+type Tone = "top" | "done" | "miss";
+
+type Game = {
+  title: string;
+  /** What it's called where there's little room */
+  short: string;
+  href: string;
+  /** The two numbers of its own that a game shows, beside days played and the streak */
+  own: (scores: number[]) => [Stat, Stat];
+  mark: (score: number | null) => { text: string; tone: Tone };
+  /** How a day reads in a message */
+  result: (score: number | null) => string;
+};
+
+const mean = (scores: number[]) => (scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–");
+const best = (scores: number[]) => (scores.length ? Math.max(...scores) : "–");
+
+/** Right in two minutes. Few get here. */
+const VOWELS_TOP = 15;
+
+export const GAMES: Record<GameKey, Game> = {
+  who: {
+    title: "Who is it?",
+    short: "Who is it?",
+    href: "/",
+    own: (scores) => [
+      { label: "Found", value: scores.length },
+      { label: "Average", value: mean(scores) },
+    ],
+    mark: (s) => (s === null ? { text: "✗", tone: "miss" } : { text: `#${s}`, tone: s <= 3 ? "top" : "done" }),
+    result: (s) => `${s ?? "X"}/${GUESSES}`,
+  },
+  grid: {
+    title: "The grid",
+    short: "Grid",
+    href: "/grid",
+    own: (scores) => [
+      { label: "Perfect", value: scores.filter((s) => s === SQUARES).length },
+      { label: "Average", value: mean(scores) },
+    ],
+    mark: (s) => ({ text: String(s), tone: s === SQUARES ? "top" : "done" }),
+    result: (s) => `${s}/${SQUARES}`,
+  },
+  wall: {
+    title: "The wall",
+    short: "Wall",
+    href: "/wall",
+    own: (scores) => [
+      { label: "Best", value: best(scores) },
+      { label: "Average", value: mean(scores) },
+    ],
+    mark: (s) => ({ text: String(s), tone: s === WALL_MAX ? "top" : "done" }),
+    result: (s) => `${s}/${WALL_MAX}`,
+  },
+  vowels: {
+    title: "Missing vowels",
+    short: "Vowels",
+    href: "/vowels",
+    own: (scores) => [
+      { label: "Best", value: best(scores) },
+      { label: "Average", value: mean(scores) },
+    ],
+    mark: (s) => ({ text: String(s), tone: s! >= VOWELS_TOP ? "top" : "done" }),
+    result: (s) => `${s} right`,
+  },
+};
+
+export const GAME_KEYS = Object.keys(GAMES) as GameKey[];
+
+export const byDay = (history: Record<string, number | null> = {}): History => new Map(Object.entries(history).map(([day, score]) => [Number(day), score]));
+
+/** Days finished in a row, back from today, or from yesterday if today's still to play. Days caught up on later don't count. */
+export function streak(history: History, today: number, late: ReadonlySet<number> = new Set()) {
+  const onTime = (day: number) => history.has(day) && !late.has(day);
+  let run = 0;
+  for (let day = onTime(today) ? today : today - 1; onTime(day); day--) run++;
+  return run;
+}
+
+export function stats(game: GameKey, history: History, today: number, late?: ReadonlySet<number>): Stat[] {
+  const scores = [...history.values()].filter((s) => s !== null);
+  return [{ label: "Played", value: history.size }, { label: "Streak", value: streak(history, today, late) }, ...GAMES[game].own(scores)];
+}
+
+/** One game's day as a message: what it was, how it went, and where to play it. */
+export const shareGame = (game: GameKey, day: number, score: number | null, squares: string, url: string) =>
+  [`Stramash #${day} · ${GAMES[game].title} ${GAMES[game].result(score)}`, squares, url].join("\n");
+
+/** Every game finished on a day, in one message. */
+export const shareDay = (day: number, finished: Partial<Record<GameKey, number | null>>, url: string) =>
+  [`Stramash #${day}`, ...GAME_KEYS.filter((k) => k in finished).map((k) => `${GAMES[k].title} ${GAMES[k].result(finished[k] ?? null)}`), url].join("\n");

@@ -1,6 +1,19 @@
-work/
-node_modules/
-tests/shots/
-__pycache__/
-.vercel/
+node_modules
+.next
 .DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+.env*.local
+.vercel
+.claude/
+
+test-results/
+playwright-report/
+
+# Where the pipeline unpacks and works
+work/
+__pycache__/
+
+# Looked at after a visual change, not kept
+e2e/screenshots/

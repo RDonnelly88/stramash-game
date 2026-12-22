@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/*
+ * Purple, pink and lime, drawn like a sticker: thick ink outlines, hard
+ * shadows, big round letters. No colour here belongs to a club. Every colour
+ * is a token, so light and dark are one design.
+ */
+:root {
+  color-scheme: light;
+  --bg: #5b2a9d;
+  --glow: rgb(255 140 200 / 0.4);
+  --line: #1b1035;
+  --board: #ff9ed2;
+  --card: #ffffff;
+  --text: #1b1035;
+  --muted: #5d4f7d;
+  --soft: #f3e8ff;
+  --edge: #1b1035;
+}
+
+:root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+    --bg: #1f0e3d;
+    --glow: rgb(150 80 230 / 0.35);
+    --line: #0d0620;
+    --board: #f08cc3;
+    --card: #2f1a57;
+    --text: #ffffff;
+    --muted: #cfc1ea;
+    --soft: #422873;
+    --edge: #8f74c4;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1f0e3d;
+  --glow: rgb(150 80 230 / 0.35);
+  --line: #0d0620;
+  --board: #f08cc3;
+  --card: #2f1a57;
+  --text: #ffffff;
+  --muted: #cfc1ea;
+  --soft: #422873;
+  --edge: #8f74c4;
+}
+
+/* The same under both themes: the board and its tiles are lit from inside */
+:root {
+  --ink: #1b1035;
+  --pink: #ff9ed2;
+  --lime: #c9f24b;
+  --right: #0f7a3a;
+  --near: #ffb300;
+  --low: #d3003f;
+  --one: #c9f24b;
+  --two: #ffe14d;
+  --three: #d3bcff;
+  --four: #8ff0e4;
+}
+
+/* `inline` because the values are custom properties; without it the tokens
+   would be resolved once and never follow the theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-line: var(--line);
+  --color-board: var(--board);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-pink: var(--pink);
+  --color-lime: var(--lime);
+  --color-right: var(--right);
+  --color-near: var(--near);
+  --color-low: var(--low);
+  --color-one: var(--one);
+  --color-two: var(--two);
+  --color-three: var(--three);
+  --color-four: var(--four);
+  --font-display: var(--font-display-face);
+  --font-sans: var(--font-sans-face);
+}
+
+body {
+  background:
+    radial-gradient(48rem 24rem at 50% 0, var(--glow), transparent 70%) no-repeat,
+    var(--bg);
+  color: #ffffff;
+  overflow-x: clip;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--lime);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled,
+  button[aria-disabled="true"] {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display-face), "Arial Rounded MT Bold", "Arial Black", sans-serif;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  /* A tile on the board: white, outlined, standing a little proud of it */
+  .tile {
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+}
