@@ -1,5 +1,5 @@
 /** Day 1. Everyone gets the same games on the same day, so the puzzle has one starting point. */
-const LAUNCH = "2026-12-20";
+const LAUNCH = "2026-12-22";
 
 const DAY_MS = 86_400_000;
 
