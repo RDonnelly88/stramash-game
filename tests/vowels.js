@@ -1,0 +1,20 @@
+const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs');const d=__dirname+'/../public/';
+const s=http.createServer((q,r)=>{const p=q.url.split('?')[0];try{r.end(p==='/'?fs.readFileSync(d+'index.html','utf8').replace(/\}\s*<\/script><\/body>/,'\nwindow.__e=c=>eval(c);}</script></body>'):fs.readFileSync(d+p.slice(1)))}catch{r.statusCode=404;r.end()}}).listen(0);
+fs.mkdirSync(__dirname+'/shots',{recursive:true});
+(async()=>{const U='http://localhost:'+s.address().port+'/#vowels',b=await chromium.launch(),errs=[];
+await Promise.all([['dark',{...devices['Pixel 7'],colorScheme:'dark'}],['light',{viewport:{width:360,height:780},hasTouch:true,colorScheme:'light'}]].map(async([cs,o])=>{
+const p=await(await b.newContext(o)).newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install();await p.goto(U);await p.waitForFunction(()=>window.__e&&__e('PL.length&&SQ.length'));
+const ok=(n,c)=>console.log(cs,c?'pass':'FAIL',n),shot=async n=>{await p.clock.runFor(500);await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await p.screenshot({path:`${__dirname}/shots/v-${cs}-${n}.png`,scale:'css'})},say=()=>p.locator('#vs').innerText(),go=async t=>{await p.fill('#vi',t);await p.press('#vi','Enter')},cur=()=>p.evaluate(()=>__e('({...vq[vi]})'));
+await shot(1);await p.tap('#vr .go');ok('box is ready to type in',await p.evaluate(()=>document.activeElement.id==='vi'));
+const vis=await p.evaluate(()=>[document.getElementById('vb').innerText,__e('vq[vi].a')]);ok('answer not shown',!vis[0].includes(vis[1]));
+await go('zzzz');ok('wrong answer says no and stays',(await say())==='No.'&&await p.evaluate(()=>__e('vi'))===0);await shot(2);
+let q=await cur();await go(q.a.toLowerCase());ok('right answer moves on',(await say()).endsWith('In.')&&await p.evaluate(()=>__e('vi'))===1);await shot(3);
+q=await cur();await p.tap('#vr [data-a="pass"]');ok('pass shows the answer',(await say()).includes(q.a));
+for(let k=0;k<4;k++){q=await cur();await go(q.a)}
+await p.clock.runFor(121000);ok('time ends it',(await say())==='5 right.');await shot(4);
+await p.tap('#vr .go');let n=0;while(await p.evaluate(()=>__e('vp')==='play')){q=await cur();await go(q.a);n++}ok(`all ${n} clues in a round answerable`,(await say())===`${n} right.`);
+const r=await p.evaluate(c=>__e('('+c+')()'),(()=>{const S={},bad=[],leak=[],wide=[];const box=document.getElementById('vb');for(let k=0;k<150;k++){deal();for(const q of vq){S[q.t]=(S[q.t]||0)+1;if(q.c.replace(/ /g,'')!==vow(q.a))bad.push(q.a);if(/[AEIOU]/.test(q.c))leak.push(q.a);if(k<40){box.innerHTML=`<p class="d vt">${q.t}</p><p class="d vc">${q.c}</p>`;const e=box.lastChild;if(e.scrollWidth>e.clientWidth||document.documentElement.scrollWidth>innerWidth)wide.push(q.a)}}}
+const all=[];for(let k=0;k<60;k++)all.push(...themes());const amb={};for(const t of all)for(const x of t.q)for(const y of t.q)if(x.a<y.a&&vow(x.a)===vow(y.a))amb[x.a+' / '+y.a]=t.t;drawV();return{S,bad,leak,wide:[...new Set(wide)],amb}}).toString());
+console.log(cs,JSON.stringify(r));const w=await p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.querySelector('nav').scrollWidth-document.querySelector('nav').clientWidth]);ok('nothing too wide',!w[0]&&!w[1]);await p.goto(U.replace('vowels','grid'));await p.waitForFunction(()=>document.querySelectorAll('#gg button').length===9);
+const g=await p.evaluate(()=>__e(`(()=>{const e=document.querySelector('#gg button'),bad=[];e.style.overflowWrap='normal';e.style.hyphens='manual';for(const q of PL.filter(q=>q.c.length>1)){const n=q.n.split(' ').slice(1).join(' ')||q.n;e.style.setProperty('--l',long(n));e.textContent=n;if(e.scrollWidth>e.clientWidth)bad.push(n)}return bad})()`));console.log(cs,'surnames that break in the grid',g)}));
+console.log('errors',errs);await b.close();s.close()})().catch(e=>{console.error(e);process.exit(1)});
