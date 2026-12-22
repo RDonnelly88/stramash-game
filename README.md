@@ -1,8 +1,30 @@
-# Stramash
+<p align="center">
+  <img src="app/icon.svg" width="112" alt="Stramash's icon: a pink football with one lime panel knocked loose" />
+</p>
 
-Four Scottish football games a day, covering every club that has been in the
-Premiership since it began in 2013. Everyone gets the same games, and they turn
-over at midnight in Scotland.
+<h1 align="center">Stramash</h1>
+
+<p align="center"><strong>Four Scottish football games a day.</strong></p>
+
+<p align="center">
+  <a href="https://playstramash.vercel.app"><img alt="Play at playstramash.vercel.app" src="https://img.shields.io/badge/play-playstramash.vercel.app-5b2a9d?style=for-the-badge&logo=vercel&logoColor=white" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/RDonnelly88/stramash/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RDonnelly88/stramash/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-1b1035?logo=nextdotjs&logoColor=white" />
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-1b1035?logo=react&logoColor=61dafb" />
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-1b1035?logo=typescript&logoColor=3178c6" />
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-1b1035?logo=tailwindcss&logoColor=38bdf8" />
+  <img alt="Node 24" src="https://img.shields.io/badge/Node-24-1b1035?logo=nodedotjs&logoColor=5fa04e" />
+  <img alt="Tested with Vitest and Playwright" src="https://img.shields.io/badge/tested_with-Vitest_%26_Playwright-c9f24b?logo=vitest&logoColor=1b1035" />
+  <a href="https://en.wikipedia.org/"><img alt="Data: Wikipedia" src="https://img.shields.io/badge/data-Wikipedia-ff9ed2" /></a>
+</p>
+
+---
+
+The games cover every club that has been in the Premiership since it began in 2013.
+Everyone gets the same ones, and they turn over at midnight in Scotland.
 
 - **Who is it?** Guess the Premiership player from club, position, nation, age and shirt number.
 - **Grid.** Name a player who has played for both clubs since 2013.
