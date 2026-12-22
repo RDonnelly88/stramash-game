@@ -29,6 +29,9 @@ const letters = (text: string) => fold(text).replace(/\band\b/g, " ").replace(/ 
 
 export const consonants = (text: string) => letters(text).replace(/[aeiou]/g, "").toUpperCase();
 
+/** Who or what a clue is about, so a ground is the same ground with its club beside it or without. */
+export const subject = (theme: string, answer: string) => (/^(Ground|Player) and club/.test(theme) ? answer.slice(0, answer.lastIndexOf(" and ")) : answer);
+
 /** Right if it's what was meant: a long name is allowed a slip or two of the thumb. */
 export function says(typed: string, answer: string) {
   const a = letters(answer);

@@ -11,7 +11,7 @@ import { dayNumber, hash, londonDate, rounds, shuffled } from "../lib/puzzle";
 import { players, squad } from "../lib/server/data";
 import type { Career, Schedule, Theme, VowelsClue } from "../lib/server/schedule";
 import { QUESTIONS } from "../lib/sequences";
-import { consonants } from "../lib/vowels";
+import { consonants, subject } from "../lib/vowels";
 
 const FILE = "data/game/schedule.json";
 const DAYS = 365;
@@ -39,16 +39,21 @@ const FIT = 6;
 const fit = (a: number, b: number) => players.filter((p) => p.clubs.includes(a) && p.clubs.includes(b)).length;
 const shared = CLUBS.map((_, a) => CLUBS.map((__, b) => (a === b ? 0 : fit(a, b))));
 const grid = keep("grid");
+/** A grid whichever way round it's written: the same six clubs split the same way are the same nine squares. */
+const sideways = (g: { rows: number[]; cols: number[] }) => [g.rows, g.cols].map((side) => side.toSorted((a, b) => a - b).join()).toSorted().join("|");
+const used = new Set(grid.map(sideways));
 const squaresOf = (g: { rows: number[]; cols: number[] }) => g.rows.flatMap((r) => g.cols.map((c) => [r, c].toSorted((a, b) => a - b).join()));
 for (let deal = 0; grid.length < DAYS; deal++) {
   const picked = shuffled([...CLUBS.keys()], `${deal}:grid`).slice(0, 6);
   const next = { rows: picked.slice(0, 3), cols: picked.slice(3) };
   if (!next.rows.every((r) => next.cols.every((c) => shared[r][c] >= FIT))) continue;
+  if (used.has(sideways(next))) continue;
   const recent = new Set(grid.slice(-4).flatMap(squaresOf));
   const yesterday = grid.at(-1);
   if (squaresOf(next).some((s) => recent.has(s))) continue;
   if (yesterday && picked.filter((c) => [...yesterday.rows, ...yesterday.cols].includes(c)).length > 3) continue;
   grid.push(next);
+  used.add(sideways(next));
 }
 
 /** The consonants with the gaps moved: twos, threes and fours, never where the words really break. */
@@ -72,7 +77,9 @@ type Clue = { a: string; n?: string };
 const LISTS = JSON.parse(readFileSync("data/vowels.json", "utf8")) as Record<"grounds" | "nick" | "clubs" | "man" | "sco" | "goals", string>;
 const pairs = (list: string): Clue[] => list.split(";").map((x) => ({ a: x.split("|")[0], n: x.split("|")[1] }));
 const plain = (list: string): Clue[] => list.split("|").map((a) => ({ a }));
-const known = players.filter((p) => p.apps >= 170 && !p.hint && p.name.includes(" "));
+/** Games for the clubs since 2013. Two or three seasons' worth, and the clue says which club. */
+const REGULAR = 80;
+const known = players.filter((p) => p.apps >= REGULAR && !p.hint && p.name.includes(" "));
 const knownNames = new Set(known.map((p) => p.name));
 
 const clubThemes = CLUBS.map((club, i) => ({ t: `Played for ${club}`, surname: true, q: known.filter((p) => p.clubs.includes(i)).map((p): Clue => ({ a: p.name })) }));
@@ -88,40 +95,45 @@ const others: { t: string; hat: number; q: Clue[] }[] = [
   { t: "20 league goals in a season", hat: 1, q: plain(LISTS.goals) },
 ];
 
-/** Takes the next few from an endless deal, passing over any that won't do today. */
-function take(deal: Iterator<string>, count: number, ok: (key: string) => boolean) {
-  const got: string[] = [];
-  while (got.length < count) {
-    const key = deal.next().value!;
-    if (ok(key) && !got.includes(key)) got.push(key);
-  }
-  return got;
-}
-
 const byTheme = new Map([...clubThemes, ...others].map((t) => [t.t, t]));
 const clubDeal = rounds(clubThemes.map((t) => t.t), "club themes");
 const otherDeal = rounds(others.flatMap((t) => Array.from({ length: t.hat }, (_, i) => `${t.t}#${i}`)), "other themes");
-const clueDeals = new Map([...byTheme].map(([t, { q }]) => [t, rounds(q.map((c) => c.a).filter((a) => consonants(a).length > 3), t)]));
-/** Eight themes a day, three clues to each: more than two minutes' worth. */
-const HALF = 4;
+/** Eight themes a day, three clues to each: more than two minutes' worth. Mostly players, as there are hundreds of them and only so many grounds. */
+const CLUB_THEMES = 6;
+const OTHER_THEMES = 2;
 const CLUES = 3;
+/** Days before an answer can come back, whichever theme it was under. */
+const GAP = 21;
 const vowels = keep("vowels");
+const lastDay = new Map<string, number>();
+const rememberDay = (themes: Theme[], day: number) => themes.forEach((t) => t.q.forEach((c) => lastDay.set(subject(t.t, c.a), day)));
+vowels.forEach(rememberDay);
 while (vowels.length < DAYS) {
-  const otherToday = new Set<string>();
-  while (otherToday.size < HALF) otherToday.add(otherDeal.next().value!.split("#")[0]);
-  const names = shuffled([...take(clubDeal, HALF, () => true), ...otherToday], `${vowels.length}:themes`);
+  const day = vowels.length;
+  const today: Theme[] = [];
   const said = new Set<string>();
-  vowels.push(
-    names.map((t): Theme => {
-      const theme = byTheme.get(t)!;
-      const q = take(clueDeals.get(t)!, CLUES, (a) => !said.has(a)).map((a): VowelsClue => {
-        said.add(a);
-        const note = theme.q.find((c) => c.a === a)!.n;
-        return { a, c: gaps(a), ...(note && { n: note }) };
-      });
-      return { t, ...("surname" in theme && { surname: true }), q };
-    }),
-  );
+  const add = (name: string) => {
+    if (today.some((t) => t.t === name)) return;
+    const theme = byTheme.get(name)!;
+    const rest = (c: Clue) => day - (lastDay.get(subject(name, c.a)) ?? -DAYS);
+    const rested = theme.q.filter((c) => consonants(c.a).length > 3 && rest(c) > GAP && !said.has(subject(name, c.a))).toSorted((a, b) => rest(b) - rest(a));
+    if (rested.length < CLUES) return;
+    // Any of the half that's been away longest, so none is overused and no three go round together
+    const q = shuffled(rested.slice(0, Math.max(CLUES, Math.ceil(rested.length / 2))), `${day}:${name}`).slice(0, CLUES);
+    for (const c of q) said.add(subject(name, c.a));
+    today.push({ t: name, ...("surname" in theme && { surname: true }), q: q.map((c): VowelsClue => ({ a: c.a, c: gaps(c.a), ...(c.n && { n: c.n }) })) });
+  };
+  const deal = (from: Iterator<string>, until: number) => {
+    for (let go = 0; today.length < until; go++) {
+      if (go > 500) throw new Error(`Not enough rested answers for day ${day + 1}`);
+      add(from.next().value!.split("#")[0]);
+    }
+  };
+  // The others first: their lists are shorter, and some share players with the clubs
+  deal(otherDeal, OTHER_THEMES);
+  deal(clubDeal, OTHER_THEMES + CLUB_THEMES);
+  vowels.push(shuffled(today, `${day}:themes`));
+  rememberDay(today, day);
 }
 
 /** Three careers a day, the best-known player first. Nobody comes up twice in a fortnight, nor an answer twice in a day. */

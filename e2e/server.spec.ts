@@ -40,3 +40,10 @@ test("a request that isn't a game's is turned away", async ({ request }) => {
   expect((await request.post("/api/play/who", { data: { day: today(), record: { guesses: [1] } } })).status()).toBe(400);
   expect((await request.post("/api/play/toString", { data: {} })).status()).toBe(404);
 });
+
+test("the main link goes by the site's name, not the first game's", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Stramash");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Stramash");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", "Five Scottish football games a day.");
+});

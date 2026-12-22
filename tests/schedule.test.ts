@@ -6,7 +6,7 @@ import { fold, idOf, type Named } from "@/lib/names";
 import { players, squadById, walls } from "@/lib/server/data";
 import { fits } from "@/lib/server/grid";
 import { cluesOn } from "@/lib/server/vowels";
-import { consonants } from "@/lib/vowels";
+import { consonants, subject } from "@/lib/vowels";
 import { solveGrid } from "./solve";
 
 const YEAR = Array.from({ length: 365 }, (_, i) => i + 1);
@@ -37,6 +37,24 @@ describe("the year of puzzles", () => {
       for (const g of wall) if (g.h) g.m.forEach((name, i) => expect(fold(name)).toContain(g.h![i]));
     }
     expect(new Set(walls.map((w) => JSON.stringify(w.flatMap((g) => g.m).toSorted()))).size).toBe(walls.length);
+  });
+
+  it("never has the same grid twice, whichever way round", () => {
+    const side = (clubs: number[]) => clubs.toSorted((a, b) => a - b).join();
+    const grids = SCHEDULE.grid.map((g) => [side(g.rows), side(g.cols)].toSorted().join("|"));
+    expect(new Set(grids).size).toBe(grids.length);
+  });
+
+  it("leaves a vowels answer alone for three weeks, whichever theme it was under", () => {
+    const last = new Map<string, number>();
+    SCHEDULE.vowels.forEach((day, i) => {
+      const today = day.flatMap((t) => t.q.map((q) => subject(t.t, q.a)));
+      expect(new Set(today).size).toBe(24);
+      for (const s of today) {
+        expect(i - (last.get(s) ?? -365), s).toBeGreaterThan(21);
+        last.set(s, i);
+      }
+    });
   });
 
   it("has careers that run in order, end at a club that can be named, and have one answer", () => {

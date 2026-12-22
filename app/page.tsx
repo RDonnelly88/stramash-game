@@ -1,9 +1,7 @@
-import type { Metadata } from "next";
 import { WhoIsIt } from "@/components/who-is-it";
 import { MAIN, PageHead } from "@/components/page-head";
 
-export const metadata: Metadata = { title: "Who is it?", description: "A Premiership player. Eight guesses." };
-
+// The home page as well as a game, so it goes by the site's own title and description
 export default function WhoPage() {
   return (
     <main className={MAIN}>
