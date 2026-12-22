@@ -1,1 +1,8 @@
-{ "$schema": "https://openapi.vercel.sh/vercel.json", "framework": "nextjs", "regions": ["lhr1"] }
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "regions": ["lhr1"]
+}
