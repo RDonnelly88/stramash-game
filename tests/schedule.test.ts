@@ -30,6 +30,23 @@ describe("the year of puzzles", () => {
     }
   });
 
+  it("rests a wall's names for five days, and never gives a link the same four twice", () => {
+    const seen = new Map<string, number>();
+    const fours = new Set<string>();
+    walls.forEach((wall, day) => {
+      for (const { t, m } of wall) {
+        for (const name of m) {
+          // The first week was dealt before names were rested
+          if (day >= 7) expect(day - (seen.get(name) ?? -99), `${name}, day ${day + 1}`).toBeGreaterThan(5);
+          seen.set(name, day);
+        }
+        const four = [t, ...m.toSorted()].join();
+        expect(fours.has(four), four).toBe(false);
+        fours.add(four);
+      }
+    });
+  });
+
   it("has walls of sixteen different names, never the same wall twice", () => {
     for (const wall of walls) {
       expect(wall).toHaveLength(4);

@@ -73,9 +73,10 @@ npm run schedule     # deals the days still to come again; name a game to deal o
 have exactly one answer. `npm run schedule` keeps the days already played as they
 were. The first day is set in `lib/puzzle.ts`.
 
-To find new walls, run `python3 ../pipeline/walls.py find 355` from `work/`. That
-writes every wall again in a new order, days already played included, so once people
-are playing keep those at the top of `data/game/walls.json`.
+To deal the walls again, run `python3 ../pipeline/walls.py find 7` from `work/`, with the
+number of days to leave as they are: at least every day already played. It searches for
+about a minute, then builds the year a day at a time. No player comes back within five
+days, and no link has the same four twice.
 
 The squads keep themselves up to date. Every Monday and Friday
 `.github/workflows/squads.yml` runs `pipeline/refresh_squads.py`, which takes any moves
