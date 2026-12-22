@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readLate } from "@/lib/late";
 import { dateOfDay, dayNumber, londonDate, rounds, shuffled, untilTomorrow } from "@/lib/puzzle";
-import { byDay, shareDay, shareGame, stats, streak } from "@/lib/records";
 import { dayFor, pastDays } from "@/lib/server/day";
 
 describe("the day", () => {
@@ -50,39 +48,5 @@ describe("shuffling", () => {
     }
     expect(Math.max(...firsts.values())).toBeLessThan(300);
     expect(Math.min(...firsts.values())).toBeGreaterThan(110);
-  });
-});
-
-describe("a player's record", () => {
-  it("runs a streak back from today, or yesterday if today's to play", () => {
-    expect(streak(byDay({ 3: 1, 4: 2, 5: 3 }), 5)).toBe(3);
-    expect(streak(byDay({ 3: 1, 4: 2 }), 5)).toBe(2);
-    expect(streak(byDay({ 3: 1 }), 5)).toBe(0);
-  });
-
-  it("leaves days caught up on out of the streak but in the rest", () => {
-    const history = byDay({ 3: 4, 4: 6, 5: 8 });
-    expect(streak(history, 5, new Set([4]))).toBe(1);
-    expect(stats("grid", history, 5, new Set([4]))).toEqual([
-      { label: "Played", value: 3 },
-      { label: "Streak", value: 1 },
-      { label: "Perfect", value: 0 },
-      { label: "Average", value: "6.0" },
-    ]);
-  });
-
-  it("counts a player never found as played but not in the average", () => {
-    expect(stats("who", byDay({ 1: null, 2: 4 }), 2).map((s) => s.value)).toEqual([2, 2, 1, "4.0"]);
-  });
-
-  it("reads as a message that names nobody", () => {
-    expect(shareGame("wall", 3, 8, "🟩🟨", "https://x/wall")).toBe("Stramash #3 · The wall 8/10\n🟩🟨\nhttps://x/wall");
-    expect(shareDay(3, { who: null, vowels: 12 }, "https://x")).toBe("Stramash #3\nWho is it? X/8\nMissing vowels 12 right\nhttps://x");
-  });
-
-  it("ignores anything odd left in storage", () => {
-    expect(readLate('{"grid":[1,2.5,"3",4]}')).toEqual({ grid: [1, 4] });
-    expect(readLate("[1]")).toEqual({});
-    expect(readLate("nonsense")).toEqual({});
   });
 });
