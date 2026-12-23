@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 /** What a page is, and what to do on it, in as few words as will do. */
-export function PageHead({ title, help }: { title: string; help: string }) {
+export function PageHead({ title, help }: { title: string; help: ReactNode }) {
   return (
     <header className="mb-5">
       <h1 className="display text-[clamp(46px,13.5vw,80px)] text-balance [text-shadow:3px_4px_0_var(--line)]">{title}</h1>

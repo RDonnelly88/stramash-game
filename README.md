@@ -27,7 +27,7 @@ The games cover every club that has been in the Premiership since it began in 20
 Everyone gets the same ones, and they turn over at midnight in Scotland.
 
 - **Who is it?** Guess the Premiership player from club, position, nation, age and shirt number.
-- **Grid.** Name a player who has played for both clubs since 2013.
+- **Grid.** Name a player who has played for both clubs, at any time, and for one of the seventeen since 2013.
 - **Sequences.** Three clubs from a player's career, in order. Name the fourth, for more points the fewer you see.
 - **Wall.** Sort sixteen names into four groups against the clock, then name the links.
 - **Missing vowels.** Players, clubs, grounds, nicknames and managers.
@@ -98,6 +98,7 @@ read them first. `wp.py` makes one Wikipedia request at a time and waits when to
 - Thistle players are compared with The Thistle Archive.
 - Two men with the same name are split by hand in `build3.py`.
 - Every club in a Sequences question is backed by the club's own season pages or the player's career table, and no other player on file went from the same three to a different fourth.
+- A player's clubs from before 2013–14 come from his own career record and count only on the grid. With no record to go by, he never costs a shot there.
 - Pairs that can't be settled are marked unsure, and never cost a shot.
 
 Inverness since 2018 and Hamilton in 2013–14 have no appearance tables, so they

@@ -4,7 +4,7 @@ import { sequencesOn, wallOn, whoOn } from "../lib/server/schedule";
 import { today } from "./play";
 
 test("the answers aren't there to download", async ({ request }) => {
-  for (const file of ["players.json", "careers.json", "squads.json", "walls.json", "schedule.json", "data/game/walls.json", "game/schedule.json"]) {
+  for (const file of ["players.json", "before.json", "careers.json", "squads.json", "walls.json", "schedule.json", "data/game/walls.json", "game/schedule.json"]) {
     expect((await request.get(`/${file}`)).status(), file).toBe(404);
   }
 });

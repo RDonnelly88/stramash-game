@@ -22,6 +22,7 @@ const GAPS = [
   "Inverness since 2018 and Hamilton in 2013–14 have no table, so they come from career records alone.",
   `${count.format(pairs.tableOnly)} pairs rest on the club’s table alone, as the player has no page.`,
   `${count.format(pairs.unsure)} player and club pairs are uncertain. They never cost a shot.`,
+  `The grid counts clubs from before 2013 too, from each player’s own career record. ${count.format(pairs.noRecord)} have none, so they never cost a shot.`,
   "Sequences only asks about careers where every club is backed up twice over.",
   "Falkirk, Livingston and St Johnstone have no table yet this season.",
   "Squads are checked against Wikipedia twice a week.",

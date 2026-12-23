@@ -4,6 +4,10 @@ export const SIZE = 3;
 export const SQUARES = SIZE * SIZE;
 export const SHOTS = 9;
 
+/** The first day a player's whole career counts. Before it, only clubs since the 2013–14 season did, and those days are marked as they were played. */
+const WHOLE = 3;
+export const wholeCareers = (day: number) => day >= WHOLE;
+
 export type GridRecord = { shots: { square: number; player: string }[]; ended?: boolean };
 
 export type GridView = {

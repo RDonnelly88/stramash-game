@@ -39,6 +39,24 @@ describe("the grid", () => {
     expect(gridView(day, { shots: [shot] })).toMatchObject({ refused: true, left: SHOTS, last: { verdict: "unsure" } });
   });
 
+  it("counts a whole career from day 3, and leaves the days before as they were", () => {
+    const paton = players.find((p) => p.id === "Paul Paton")!;
+    const [thistle, united] = [10, 3];
+    expect([paton.clubs.includes(thistle), paton.before.clubs]).toEqual([false, [thistle]]);
+    const square = (day: number) => Array.from({ length: SQUARES }, (_, i) => i).find((i) => clubsAt(day, i).toSorted((a, b) => a - b).join() === `${united},${thistle}`);
+    const shoot = (day: number) => gridView(day, { shots: [{ square: square(day)!, player: paton.id }] })!;
+    // Day 2 had this very square
+    expect(shoot(2)).toMatchObject({ score: 0, left: SHOTS - 1, last: { verdict: "out", clubs: ["Dundee United", "Falkirk", "St Johnstone"] } });
+    const later = Array.from({ length: 363 }, (_, i) => i + 3).find((day) => square(day) !== undefined)!;
+    expect(shoot(later)).toMatchObject({ score: 1, last: { verdict: "in" } });
+  });
+
+  it("never costs a shot for a player with no career record", () => {
+    const player = players.find((p) => p.before.noRecord && !fits(3, 0).includes(p))!;
+    expect(gridView(3, { shots: [{ square: 0, player: player.id }] })).toMatchObject({ refused: true, left: SHOTS, last: { verdict: "unsure" } });
+    expect(gridView(2, { shots: [{ square: 0, player: player.id }] })).toMatchObject({ left: SHOTS - 1, last: { verdict: "out" } });
+  });
+
   it("says who'd have fitted only once it's over", () => {
     expect(gridView(DAY, { shots: [] })!.squares.some((s) => s.who)).toBe(false);
     const view = gridView(DAY, { shots: [], ended: true })!;
