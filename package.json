@@ -21,6 +21,7 @@
     "e2e:shots": "playwright test screenshots"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.50.0",
     "motion": "^13.5.1",

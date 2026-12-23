@@ -11,7 +11,7 @@ import { StatRow } from "@/components/stat-row";
 import { useMarked } from "@/hooks/use-marked";
 import { lateDays } from "@/lib/late";
 import { dateOfDay } from "@/lib/puzzle";
-import { GAMES, GAME_KEYS, byDay, shareDay, stats, type GameKey } from "@/lib/records";
+import { GAMES, GAME_KEYS, byDay, shareDay, shareLink, stats, type GameKey } from "@/lib/records";
 
 /** How many days back the row under each game goes. */
 const WEEK = 7;
@@ -34,7 +34,7 @@ export function MyStats() {
           <p className="display text-2xl">
             {done} of {GAME_KEYS.length} today
           </p>
-          <ShareButton text={() => shareDay(day, today, window.location.origin)} />
+          <ShareButton text={() => shareDay(day, today, shareLink(window.location.origin, "/", day))} />
         </div>
       )}
       {GAME_KEYS.map((k) => (

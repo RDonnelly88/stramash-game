@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, GAME_KEYS, byDay, shareDay, shareGame, stats, streak, type GameKey, type History } from "@/lib/records";
+import { GAMES, GAME_KEYS, byDay, shareDay, shareGame, shareLink, stats, streak, type GameKey, type History } from "@/lib/records";
 import { emoji } from "@/lib/squares";
 
 const history = (...days: [number, number | null][]): History => new Map(days);
@@ -86,6 +86,11 @@ describe("what's shared", () => {
     const squares = emoji([["wrong", "right"], ["near"]]);
     expect(shareGame("who", 12, 2, squares, "https://example.test")).toBe("Stramash #12 · Who is it? 2/8\n⬜🟩\n🟨\nhttps://example.test");
     expect(shareGame("who", 12, null, "", "x")).toContain("Who is it? X/8");
+  });
+
+  it("has an address of its own each day, so a chat app doesn't show an old preview", () => {
+    expect(shareLink("https://example.test", "/wall", 2)).toBe("https://example.test/wall?s=2");
+    expect(shareLink("https://example.test", "/", 3)).toBe("https://example.test/?s=3");
   });
 
   it("has a line for each game finished, in the games' order, and none for the rest", () => {

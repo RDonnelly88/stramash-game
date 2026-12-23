@@ -45,5 +45,5 @@ test("the main link goes by the site's name, not the first game's", async ({ pag
   await page.goto("/");
   await expect(page).toHaveTitle("Stramash");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Stramash");
-  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", "Five Scottish football games a day.");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", "Daily Scottish football games.");
 });

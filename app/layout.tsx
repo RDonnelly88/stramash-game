@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lilita_One } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PREPAINT } from "@/lib/preferences";
@@ -14,7 +15,7 @@ const origin = process.env.VERCEL ? "https://playstramash.vercel.app" : "http://
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { default: "Stramash", template: "%s · Stramash" },
-  description: "Five Scottish football games a day.",
+  description: "Daily Scottish football games.",
   openGraph: { siteName: "Stramash", type: "website" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "Stramash" },
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        {/* Counts visits, without cookies. Vercel serves its script, so there's nothing to load anywhere else */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

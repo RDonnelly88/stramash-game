@@ -12,7 +12,7 @@ import { usePlayDay } from "@/hooks/use-play-day";
 import { cn } from "@/lib/cn";
 import { lateDays } from "@/lib/late";
 import { dayNumber, londonDate } from "@/lib/puzzle";
-import { GAMES, GAME_KEYS, byDay, shareGame, stats, type GameKey } from "@/lib/records";
+import { GAMES, GAME_KEYS, byDay, shareGame, shareLink, stats, type GameKey } from "@/lib/records";
 import { emoji, type Square } from "@/lib/squares";
 
 /** Under a finished day, the same for every game: how it went, sharing it, the player's numbers and the next game. */
@@ -56,7 +56,7 @@ export function FullTime({
       </motion.p>
       {children}
       <div className="flex flex-wrap items-center gap-1">
-        <ShareButton text={() => shareGame(game, day, score, emoji(rows), `${window.location.origin}${href}`)} />
+        <ShareButton text={() => shareGame(game, day, score, emoji(rows), shareLink(window.location.origin, href, day))} />
         <CardButton card={{ day, title, result: result(score), rows }} />
       </div>
       <StatRow stats={record} />

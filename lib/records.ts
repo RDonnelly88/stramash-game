@@ -110,6 +110,9 @@ export function stats(game: GameKey, history: History, today: number, late?: Rea
   return [{ label: "Played", value: history.size }, { label: "Streak", value: streak(history, today, late) }, ...GAMES[game].own(scores)];
 }
 
+/** Where a shared result points. The day is there because chat apps keep the preview of an address they've seen: it plays today's game whenever it's opened. */
+export const shareLink = (origin: string, href: string, day: number) => `${origin}${href}?s=${day}`;
+
 /** One game's day as a message: what it was, how it went, and where to play it. */
 export const shareGame = (game: GameKey, day: number, score: number | null, squares: string, url: string) =>
   [`Stramash #${day} · ${GAMES[game].title} ${GAMES[game].result(score)}`, squares, url].join("\n");

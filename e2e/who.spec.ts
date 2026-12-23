@@ -29,6 +29,10 @@ test("a guess is marked, kept over a reload, and the right one ends the day", as
   expect(shared).toContain(`Stramash #${today()} · Who is it? 2/8`);
   expect(shared).toContain("🟩🟩🟩🟩🟩");
   expect(shared).not.toContain(answer.id);
+  // What's shared opens today's game, played already in this browser
+  await page.goto(shared.split("\n").at(-1)!);
+  expect(page.url()).toContain(`/?s=${today()}`);
+  await expect(page.getByText("2/8")).toBeVisible();
 });
 
 test("eight wrong guesses tells the answer", async ({ page }) => {

@@ -25,6 +25,7 @@ const GAPS = [
   "Sequences only asks about careers where every club is backed up twice over.",
   "Falkirk, Livingston and St Johnstone have no table yet this season.",
   "Squads are checked against Wikipedia twice a week.",
+  "Visits to the site are counted, without cookies.",
 ];
 
 export default function DataPage() {
