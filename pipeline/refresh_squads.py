@@ -10,7 +10,8 @@ row that has always held, and `until` off one that still does. Changes hold from
 being played and those before it are marked as they always were.
 
 Anyone can edit Wikipedia, so a club whose list looks wrong keeps the one it had, and a birthday or a
-nation that changes is only reported.
+nation that changes is only reported. `born` is empty for someone whose birthday isn't on Wikipedia: he can
+be guessed, but is never the answer.
 """
 import datetime as dt
 import json
@@ -56,6 +57,8 @@ NATIONS = dict(
 )
 NOT_THE_SQUAD = re.compile(r"loan|develop|academy|under|youth|reserve|retired|women|former|notable|staff|b team", re.I)
 FEWEST, MOST = 16, 45
+# Other names people know a player by, typed as the name box reads them
+ALSO = {"Cammy Devlin": "cameron devlin", "Matty Todd": "matthew todd"}
 
 
 def templates(text, names):
@@ -85,7 +88,7 @@ def templates(text, names):
 
 
 def squad_of(page):
-    """Who's in a club page's first-team lists: name, link, role, nation code and shirt number."""
+    """Who's in a club page's first-team lists: name, link if he has a page, role, nation code and shirt number."""
     page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
     heads = [(m.start(), m[1]) for m in re.finditer(r"^==+\s*([^=\n]+?)\s*==+", page, re.M)]
     for at, params in templates(page, "fs player|football squad player"):
@@ -93,13 +96,16 @@ def squad_of(page):
         if NOT_THE_SQUAD.search(section):
             continue
         said = dict((k.strip().lower(), v.strip()) for k, v in (p.split("=", 1) for p in params if "=" in p))
-        link = re.search(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", said.get("name", ""))
+        listed = said.get("name", "")
+        link = re.search(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", listed)
         number = re.match(r"\d+", said.get("no", ""))
         role = said.get("pos", "").upper()
-        # No page means no birthday, and no shirt number means no clue
-        if link and number and role in ("GK", "DF", "MF", "FW"):
-            name = re.sub(r"\s*\(.*?\)|'''?", "", link[2] or link[1]).strip()
-            yield {"name": name, "link": link[1].strip(), "role": role, "nation": said.get("nat", "").upper(), "shirt": int(number[0])}
+        name = re.sub(r"<ref.*|\{\{.*|\s*\(.*?\)|'''?", "", (link[2] or link[1]) if link else listed, flags=re.S).strip()
+        # Without a page of his own, it has to read as a name
+        real = link or re.fullmatch(r"[^\W\d_][^\W\d_'’.-]*(?: [^\W\d_][^\W\d_]*(?:['’.-][^\W\d_]+)*\.?){1,4}", name)
+        # No shirt number means no clue
+        if real and number and role in ("GK", "DF", "MF", "FW"):
+            yield {"name": name, "link": link[1].strip() if link else None, "role": role, "nation": said.get("nat", "").upper(), "shirt": int(number[0])}
 
 
 def born(page):
@@ -167,8 +173,12 @@ def merge(rows, fetched, tomorrow):
                 out.append([*r, tomorrow])
             continue
         for i, what in ((3, "nation"), (4, "birthday")):
+            # A birthday found since is taken in, and one that's gone missing is kept
+            if not was[i]:
+                continue
             if r[i] != was[i]:
-                said.append(f"LEFT {name}'s {what} as {was[i]}, not {r[i]}")
+                if r[i]:
+                    said.append(f"LEFT {name}'s {what} as {was[i]}, not {r[i]}")
                 r[i] = was[i]
         if r == was[:6]:
             out.append(was)
@@ -193,7 +203,7 @@ def suggestions(rows):
     for name in sorted(spells):
         ends = [until for _, until in spells[name]]
         first, last = min(start for start, _ in spells[name]), None if None in ends else max(ends)
-        out.append({"n": name, **({"f": first} if first > 1 else {}), **({"u": last} if last else {})})
+        out.append({"n": name, **({"k": ALSO[name]} if name in ALSO else {}), **({"f": first} if first > 1 else {}), **({"u": last} if last else {})})
     return out
 
 
@@ -207,19 +217,19 @@ def fetch():
 
     club_pages = pages([f"{full} F.C." for full in CLUBS.values()])
     listed = {club: list(squad_of(club_pages.get(f"{full} F.C.", ""))) for club, full in CLUBS.items()}
-    links = sorted({p["link"][0].upper() + p["link"][1:] for squad in listed.values() for p in squad})
+    links = sorted({p["link"][0].upper() + p["link"][1:] for squad in listed.values() for p in squad if p["link"]})
     bios = pages(links)
     moved = bios.pop("_red", {})
     fetched, said = {}, []
     for club, squad in listed.items():
         fetched[club] = []
         for p in squad:
-            link = p["link"][0].upper() + p["link"][1:]
-            birthday, nation = born(bios.get(moved.get(link, link), "")), NATIONS.get(p["nation"])
-            if birthday and nation:
+            link = p["link"] and p["link"][0].upper() + p["link"][1:]
+            birthday, nation = born(bios.get(moved.get(link, link), "")) or "", NATIONS.get(p["nation"])
+            if nation:
                 fetched[club].append([p["name"], club, p["role"], nation, birthday, p["shirt"]])
             else:
-                said.append(f"SKIP {p['name']}, {club}: {'no birthday' if nation else 'nation ' + p['nation']}")
+                said.append(f"SKIP {p['name']}, {club}: nation {p['nation']}")
     return fetched, said
 
 

@@ -24,7 +24,7 @@ function clues(guess: SquadPlayer, answer: SquadPlayer, date: string): Clue[] {
     word("club", guess.club, answer.club),
     word("role", guess.role, answer.role),
     word("nation", guess.nation, answer.nation),
-    number("age", ageOn(guess.born, date), ageOn(answer.born, date), 2),
+    guess.born ? number("age", ageOn(guess.born, date), ageOn(answer.born, date), 2) : { label: "age", value: "?", state: "wrong" },
     number("no.", guess.shirt, answer.shirt, 5),
   ];
 }

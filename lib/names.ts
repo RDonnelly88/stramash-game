@@ -44,6 +44,12 @@ export function suggest(people: Named[], typed: string, least: number, taken: Re
   return hits;
 }
 
+/** Everyone who isn't in a squad on a day, for saying so when they're typed. Someone about to join one isn't told he's in none. */
+export function notInSquadOn(day: number, everyone: Named[], squads: SquadName[]) {
+  const here = new Set(squads.filter((p) => day < (p.u ?? Infinity)).flatMap((p) => [fold(p.n), ...(p.k ? [p.k] : [])]));
+  return everyone.filter((p) => !here.has(fold(p.n)));
+}
+
 /** How many letters apart two strings are: wrong, missing or extra. Gives up past `limit`. */
 export function slips(a: string, b: string, limit: number) {
   if (Math.abs(a.length - b.length) > limit) return limit + 1;

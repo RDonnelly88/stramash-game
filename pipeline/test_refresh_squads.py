@@ -13,7 +13,9 @@ PAGE = """
 {{Fs player|no=2|nat=SCO|name=[[Nicky Devlin]]|pos=DF|other=[[Captain (association football)|captain]]}}
 {{fs player | no=11 | nat=sco | name=[[Lewis Smith (footballer)|Lewis Smith]] | pos=MF}}
 <!-- {{Fs player|no=99|nat=SCO|name=[[Hidden Man]]|pos=FW}} -->
-{{Fs player|no=45|nat=SCO|name=No Page|pos=FW}}
+{{Fs player|no=45|nat=SCO|name=No O'Page<ref>A paper</ref>|pos=FW}}
+{{Fs player|no=46|nat=SCO|name=TBC|pos=FW}}
+{{Fs player|no=47|nat=SCO|name=lol 123|pos=FW}}
 {{Fs player|no=|nat=SCO|name=[[No Number]]|pos=FW}}
 ===Out on loan===
 {{Fs player|no=20|nat=SCO|name=[[Away Lad]]|pos=FW}}
@@ -34,7 +36,8 @@ def rows():
 class Reading(unittest.TestCase):
     def test_takes_the_first_team_and_nobody_else(self):
         got = list(squad_of(PAGE))
-        self.assertEqual([p["name"] for p in got], ["Nicky Devlin", "Lewis Smith"])
+        self.assertEqual([p["name"] for p in got], ["Nicky Devlin", "Lewis Smith", "No O'Page"])
+        self.assertIsNone(got[2]["link"])
         self.assertEqual(got[1], {"name": "Lewis Smith", "link": "Lewis Smith (footballer)", "role": "MF", "nation": "SCO", "shirt": 11})
 
     def test_reads_a_birthday_however_it_is_written(self):
@@ -104,6 +107,14 @@ class Merging(unittest.TestCase):
         new["Falkirk"][0][3:5] = ["Brazil", "1901-01-01"]
         after, said = merge(rows(), new, 5)
         self.assertEqual((sorted(after), len(said)), (sorted(rows()), 2))
+
+    def test_a_birthday_can_turn_up_but_not_go_missing(self):
+        without = squads()
+        without["Falkirk"][0][4] = ""
+        self.assertEqual(sorted(merge(rows(), without, 5)[0]), sorted(rows()))
+        before = [r for squad in without.values() for r in squad]
+        after, _ = merge(before, squads(), 5)
+        self.assertEqual([r[4:] for r in after if r[0] == without["Falkirk"][0][0]], [["", 1, 1, 5], ["2000-01-01", 1, 5]])
 
 
 if __name__ == "__main__":

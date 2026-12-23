@@ -13,6 +13,7 @@ type PlayerRow = [name: string, clubs: number[], apps: number, hint: string, ali
 type SquadRow = [name: string, club: string, role: string, nation: string, born: string, shirt: number, from?: number, until?: number];
 
 export type Player = { id: string; name: string; clubs: number[]; apps: number; hint: string; unsure: number[] };
+/** `born` is empty where the birthday isn't known: he can be guessed, but is never the answer. */
 export type SquadPlayer = { id: string; club: string; role: string; nation: string; born: string; shirt: number };
 /** A group on a wall: its link, its four, and where the link is hidden in a name, the part it's hidden in. */
 type Group = { t: string; m: string[]; h?: string[] };

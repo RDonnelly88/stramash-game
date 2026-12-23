@@ -49,3 +49,18 @@ test("the box can be worked from the keyboard", async ({ page }) => {
   await box.press("Enter");
   await expect(page.getByText(/7 guesses left|1\/8/)).toBeVisible();
 });
+
+test("someone who isn't in a squad is said not to be, and can't be guessed", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("8 guesses left")).toBeVisible();
+  const box = page.getByRole("combobox");
+  await box.fill("freckleton");
+  await expect(page.getByText("Miguel Freckleton")).toBeVisible();
+  await expect(page.getByText("Not in a Premiership squad now.")).toBeVisible();
+  await box.press("Enter");
+  await expect(page.getByText("8 guesses left")).toBeVisible();
+  // Never said of someone who is
+  await box.fill(others[0].id);
+  await expect(page.getByRole("option", { name: others[0].id, exact: true })).toBeVisible();
+  await expect(page.getByText("Not in a Premiership squad now.")).toBeHidden();
+});

@@ -30,8 +30,8 @@ const KNOWN = 40;
 /** Days before anyone can be the answer again. */
 const AGAIN = 90;
 const squad = squadOn(played + 1);
-const faces = squad.filter((p) => (appearances.get(p.id) ?? 0) >= KNOWN).map((p) => p.id);
-const here = new Set(squad.map((p) => p.id));
+const faces = squad.filter((p) => p.born && (appearances.get(p.id) ?? 0) >= KNOWN).map((p) => p.id);
+const here = new Set(squad.filter((p) => p.born).map((p) => p.id));
 const who = keep("who");
 const were = process.argv.includes("--afresh") ? [] : before.who;
 while (who.length < DAYS) {

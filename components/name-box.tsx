@@ -18,6 +18,7 @@ export function NameBox({
   label,
   placeholder,
   list = "Players",
+  others,
   onPick,
 }: {
   ref?: Ref<HTMLInputElement>;
@@ -30,6 +31,8 @@ export function NameBox({
   placeholder: string;
   /** What the suggestions are */
   list?: string;
+  /** Who can't be picked at all, and why: named when nobody else fits what's typed */
+  others?: { names: Named[]; why: string };
   onPick: (id: string) => void;
 }) {
   const id = useId();
@@ -37,6 +40,8 @@ export function NameBox({
   const [at, setAt] = useState(-1);
   const [open, setOpen] = useState(false);
   const hits = open ? suggest(names, text, least, taken) : [];
+  // From four letters, so a name half typed isn't turned away
+  const out = open && others && hits.length === 0 ? suggest(others.names, text, 4, taken, 3) : [];
 
   const pick = (p: Named) => {
     setText("");
@@ -107,6 +112,14 @@ export function NameBox({
           </li>
         ))}
       </ul>
+      <div role="status" className={cn("absolute inset-x-0 top-[58px] z-10 rounded-xl border-2 border-edge bg-card px-4 py-2.5 shadow-[0_4px_0_var(--line)]", out.length === 0 && "hidden")}>
+        {out.length > 0 && (
+          <>
+            <p className="font-semibold text-muted">{out.map((p) => p.n).join(", ")}</p>
+            <p className="text-sm">{others!.why}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

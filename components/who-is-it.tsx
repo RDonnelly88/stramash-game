@@ -11,7 +11,7 @@ import { PlayDay } from "@/components/play-day";
 import { useDayGame } from "@/hooks/use-day-game";
 import { useNames } from "@/hooks/use-names";
 import { cn } from "@/lib/cn";
-import { inSquadOn } from "@/lib/names";
+import { inSquadOn, notInSquadOn } from "@/lib/names";
 import { playEnd, playFlips, playWin } from "@/lib/sound";
 import { whoSquares, type Clue, type WhoRecord } from "@/lib/who";
 
@@ -24,7 +24,9 @@ export function WhoIsIt() {
 
 function Loaded({ day }: { day: number }) {
   const { game, failed, send } = useDayGame("who", day);
-  const names = useNames("now").filter(inSquadOn(day));
+  const squads = useNames("now");
+  const names = squads.filter(inSquadOn(day));
+  const everyone = useNames("all");
   // The guess made on this visit, whose clues turn over; earlier ones are just there
   const [turned, setTurned] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
@@ -86,6 +88,7 @@ function Loaded({ day }: { day: number }) {
           <NameBox
             names={names}
             taken={new Set(record.guesses)}
+            others={{ names: squads.length ? notInSquadOn(day, everyone, squads) : [], why: "Not in a Premiership squad now." }}
             least={2}
             label="Name a player"
             placeholder="Name a player"

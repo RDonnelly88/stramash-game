@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import SCHEDULE from "@/data/game/schedule.json" with { type: "json" };
 import { SCOTTISH } from "@/lib/clubs";
 import { type Named, fold, idOf, inSquadOn } from "@/lib/names";
-import { players, squadOn, walls } from "@/lib/server/data";
+import { players, squadOn, squadPlayer, walls } from "@/lib/server/data";
 import { fits } from "@/lib/server/grid";
 import { cluesOn } from "@/lib/server/vowels";
 import { consonants, subject } from "@/lib/vowels";
@@ -28,6 +28,10 @@ describe("the year of puzzles", () => {
       expect(new Set(solveGrid(day)).size).toBe(9);
       for (let i = 0; i < 9; i++) expect(fits(day, i).length).toBeGreaterThanOrEqual(6);
     }
+  });
+
+  it("never has a player whose age can't be given as the answer to Who is it?", () => {
+    SCHEDULE.who.forEach((id, i) => expect(squadPlayer(id, i + 1)!.born, id).not.toBe(""));
   });
 
   it("rests a wall's names for five days, and never gives a link the same four twice", () => {
@@ -119,6 +123,6 @@ describe("the names sent to the browser", () => {
     expect(new Set(all.map(idOf))).toEqual(new Set(players.map((p) => p.id)));
     for (const day of YEAR) expect(new Set(list("now").filter(inSquadOn(day)).map(idOf))).toEqual(new Set(squadOn(day).map((p) => p.id)));
     for (const p of all) expect(Object.keys(p).every((k) => ["n", "h", "k"].includes(k))).toBe(true);
-    for (const p of list("now")) expect(Object.keys(p).every((k) => ["n", "f", "u"].includes(k))).toBe(true);
+    for (const p of list("now")) expect(Object.keys(p).every((k) => ["n", "k", "f", "u"].includes(k))).toBe(true);
   });
 });

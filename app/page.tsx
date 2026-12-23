@@ -5,7 +5,7 @@ import { MAIN, PageHead } from "@/components/page-head";
 export default function WhoPage() {
   return (
     <main className={MAIN}>
-      <PageHead title="Who is it?" help="A Premiership player. Eight guesses." />
+      <PageHead title="Who is it?" help="In a Premiership squad now. Eight guesses." />
       <WhoIsIt />
     </main>
   );
