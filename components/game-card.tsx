@@ -20,6 +20,8 @@ export function Say({ children }: { children: ReactNode }) {
 }
 
 /** A game that didn't come through. */
-export const NotLoaded = () => <p className="font-semibold">That didn&rsquo;t load. Refresh to try again.</p>;
+export const NotLoaded = () => (
+  <p className="font-semibold">That didn&rsquo;t load. Refresh to try again.</p>
+);
 
 export const LOST = "That didn’t get through. Try again.";

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import type { SquadName } from "@/lib/names";
 
 const fetched = new Map<string, Promise<SquadName[]>>();
@@ -10,7 +11,9 @@ export function useNames(list: "all" | "now") {
     let live = true;
     let names = fetched.get(list);
     if (!names) {
-      names = fetch(`/names/${list}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+      names = fetch(`/names/${list}.json`).then((r) =>
+        r.ok ? r.json() : Promise.reject(new Error(String(r.status))),
+      );
       // One that failed is forgotten, so the next game to open asks again
       names.catch(() => fetched.delete(list));
       fetched.set(list, names);

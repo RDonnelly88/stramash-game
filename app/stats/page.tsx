@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import { MyStats } from "@/components/my-stats";
 import { MAIN, PageHead } from "@/components/page-head";
 

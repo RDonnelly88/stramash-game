@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 
 const COLOURS = ["var(--lime)", "var(--pink)", "var(--two)", "var(--four)", "#ffffff"];
 

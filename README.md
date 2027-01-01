@@ -51,16 +51,16 @@ npm run e2e:shots   # screenshots of every screen, into e2e/screenshots/
 
 ## Layout
 
-| | |
-|---|---|
-| `app/`, `components/`, `hooks/` | The site |
-| `lib/` | Each game's rules, shared by the browser and the server |
-| `lib/server/` | Marking. Only this code reads the answers |
-| `data/game/` | What the games are drawn from: players, squads, careers, walls and the year's schedule |
-| `public/names/` | The names the boxes suggest. No clubs, as these go to the browser |
-| `scripts/schedule.ts` | Deals the year |
-| `pipeline/` | Python that fetches, checks and builds the data |
-| `data/` | Everything the pipeline has saved. `data/raw/` holds the fetched Wikipedia text, compressed |
+|                                 |                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `app/`, `components/`, `hooks/` | The site                                                                                    |
+| `lib/`                          | Each game's rules, shared by the browser and the server                                     |
+| `lib/server/`                   | Marking. Only this code reads the answers                                                   |
+| `data/game/`                    | What the games are drawn from: players, squads, careers, walls and the year's schedule      |
+| `public/names/`                 | The names the boxes suggest. No clubs, as these go to the browser                           |
+| `scripts/schedule.ts`           | Deals the year                                                                              |
+| `pipeline/`                     | Python that fetches, checks and builds the data                                             |
+| `data/`                         | Everything the pipeline has saved. `data/raw/` holds the fetched Wikipedia text, compressed |
 
 ## Changing the data
 

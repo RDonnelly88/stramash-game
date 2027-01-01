@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import { post } from "@/lib/api";
 import { markLate } from "@/lib/late";
 import { dayNumber, londonDate } from "@/lib/puzzle";
@@ -6,12 +7,20 @@ import type { GameKey } from "@/lib/records";
 import { STORES } from "@/lib/stores";
 import { UNPLAYED, type Games } from "@/lib/views";
 
-type Store<R> = { load: (day: number) => R | null; save: (day: number, record: R) => void; stored: () => Record<string, R> };
+type Store<R> = {
+  load: (day: number) => R | null;
+  save: (day: number, record: R) => void;
+  stored: () => Record<string, R>;
+};
 
 const today = () => dayNumber(londonDate(new Date()));
 
 function ask<K extends GameKey>(game: K, day: number, record: Games[K]["record"]) {
-  return post<Games[K]["view"]>(`/api/play/${game}`, { day, record, past: { ...STORES[game].stored(), [day]: record } });
+  return post<Games[K]["view"]>(`/api/play/${game}`, {
+    day,
+    record,
+    past: { ...STORES[game].stored(), [day]: record },
+  });
 }
 
 /**

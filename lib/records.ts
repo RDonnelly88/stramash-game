@@ -27,7 +27,8 @@ type Game = {
   result: (score: number | null) => string;
 };
 
-const mean = (scores: number[]) => (scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–");
+const mean = (scores: number[]) =>
+  scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "–";
 const best = (scores: number[]) => (scores.length ? Math.max(...scores) : "–");
 
 /** Two of the three from a couple of clubs. */
@@ -44,7 +45,8 @@ export const GAMES: Record<GameKey, Game> = {
       { label: "Found", value: scores.length },
       { label: "Average", value: mean(scores) },
     ],
-    mark: (s) => (s === null ? { text: "✗", tone: "miss" } : { text: `#${s}`, tone: s <= 3 ? "top" : "done" }),
+    mark: (s) =>
+      s === null ? { text: "✗", tone: "miss" } : { text: `#${s}`, tone: s <= 3 ? "top" : "done" },
     result: (s) => `${s ?? "X"}/${GUESSES}`,
   },
   grid: {
@@ -95,7 +97,8 @@ export const GAMES: Record<GameKey, Game> = {
 
 export const GAME_KEYS = Object.keys(GAMES) as GameKey[];
 
-export const byDay = (history: Record<string, number | null> = {}): History => new Map(Object.entries(history).map(([day, score]) => [Number(day), score]));
+export const byDay = (history: Record<string, number | null> = {}): History =>
+  new Map(Object.entries(history).map(([day, score]) => [Number(day), score]));
 
 /** Days finished in a row, back from today, or from yesterday if today's still to play. Days caught up on later don't count. */
 export function streak(history: History, today: number, late: ReadonlySet<number> = new Set()) {
@@ -105,18 +108,43 @@ export function streak(history: History, today: number, late: ReadonlySet<number
   return run;
 }
 
-export function stats(game: GameKey, history: History, today: number, late?: ReadonlySet<number>): Stat[] {
+export function stats(
+  game: GameKey,
+  history: History,
+  today: number,
+  late?: ReadonlySet<number>,
+): Stat[] {
   const scores = [...history.values()].filter((s) => s !== null);
-  return [{ label: "Played", value: history.size }, { label: "Streak", value: streak(history, today, late) }, ...GAMES[game].own(scores)];
+  return [
+    { label: "Played", value: history.size },
+    { label: "Streak", value: streak(history, today, late) },
+    ...GAMES[game].own(scores),
+  ];
 }
 
 /** Where a shared result points. The day is there because chat apps keep the preview of an address they've seen: it plays today's game whenever it's opened. */
 export const shareLink = (origin: string, href: string, day: number) => `${origin}${href}?s=${day}`;
 
 /** One game's day as a message: what it was, how it went, and where to play it. */
-export const shareGame = (game: GameKey, day: number, score: number | null, squares: string, url: string) =>
+export const shareGame = (
+  game: GameKey,
+  day: number,
+  score: number | null,
+  squares: string,
+  url: string,
+) =>
   [`Stramash #${day} · ${GAMES[game].title} ${GAMES[game].result(score)}`, squares, url].join("\n");
 
 /** Every game finished on a day, in one message. */
-export const shareDay = (day: number, finished: Partial<Record<GameKey, number | null>>, url: string) =>
-  [`Stramash #${day}`, ...GAME_KEYS.filter((k) => k in finished).map((k) => `${GAMES[k].title} ${GAMES[k].result(finished[k] ?? null)}`), url].join("\n");
+export const shareDay = (
+  day: number,
+  finished: Partial<Record<GameKey, number | null>>,
+  url: string,
+) =>
+  [
+    `Stramash #${day}`,
+    ...GAME_KEYS.filter((k) => k in finished).map(
+      (k) => `${GAMES[k].title} ${GAMES[k].result(finished[k] ?? null)}`,
+    ),
+    url,
+  ].join("\n");

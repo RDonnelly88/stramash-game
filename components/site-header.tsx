@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChartColumn } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 import { Logo } from "@/components/logo";
 import { ICON_BUTTON, SoundToggle, ThemeToggle } from "@/components/toggles";
 import { cn } from "@/lib/cn";
@@ -18,7 +19,13 @@ export function SiteHeader() {
           <Link href="/" className="mr-auto rounded-lg">
             <Logo />
           </Link>
-          <Link href="/stats" aria-label="My stats" title="My stats" aria-current={path === "/stats" ? "page" : undefined} className={ICON_BUTTON}>
+          <Link
+            href="/stats"
+            aria-label="My stats"
+            title="My stats"
+            aria-current={path === "/stats" ? "page" : undefined}
+            className={ICON_BUTTON}
+          >
             <ChartColumn className="size-5" aria-hidden />
           </Link>
           <SoundToggle />
@@ -33,10 +40,20 @@ export function SiteHeader() {
                 key={k}
                 href={href}
                 aria-current={here ? "page" : undefined}
-                className={cn("display relative grid min-h-11 place-items-center rounded-full px-[clamp(6px,2.1vw,14px)] text-[clamp(14.5px,4.25vw,20px)]", here ? "text-ink" : "hover:bg-white/15")}
+                className={cn(
+                  "display relative grid min-h-11 place-items-center rounded-full px-[clamp(6px,2.1vw,14px)] text-[clamp(14.5px,4.25vw,20px)]",
+                  here ? "text-ink" : "hover:bg-white/15",
+                )}
               >
                 {/* One pill for them all, so it slides from game to game */}
-                {here && <motion.span layoutId="here" aria-hidden className="absolute inset-0 rounded-full bg-pink" transition={{ type: "spring", stiffness: 480, damping: 34 }} />}
+                {here && (
+                  <motion.span
+                    layoutId="here"
+                    aria-hidden
+                    className="absolute inset-0 rounded-full bg-pink"
+                    transition={{ type: "spring", stiffness: 480, damping: 34 }}
+                  />
+                )}
                 <span className="relative">{short}</span>
               </Link>
             );

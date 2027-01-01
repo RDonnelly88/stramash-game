@@ -5,22 +5,28 @@
  * `pipeline/walls.py` writes them.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
 import { CLUBS } from "../lib/clubs";
 import { fold } from "../lib/names";
 import { dayNumber, hash, londonDate, rounds, shuffled } from "../lib/puzzle";
+import { QUESTIONS } from "../lib/sequences";
 import { players, squadOn } from "../lib/server/data";
 import type { Career, Schedule, Theme, VowelsClue } from "../lib/server/schedule";
-import { QUESTIONS } from "../lib/sequences";
 import { consonants, subject } from "../lib/vowels";
 
 const FILE = "data/game/schedule.json";
 const DAYS = 365;
-const before: Schedule = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { who: [], grid: [], vowels: [], sequences: [] };
+const before: Schedule = existsSync(FILE)
+  ? JSON.parse(readFileSync(FILE, "utf8"))
+  : { who: [], grid: [], vowels: [], sequences: [] };
 const only = process.argv.slice(2).filter((a) => a in before || a === "sequences");
-const played = process.argv.includes("--afresh") ? 0 : Math.max(0, dayNumber(londonDate(new Date())));
+const played = process.argv.includes("--afresh")
+  ? 0
+  : Math.max(0, dayNumber(londonDate(new Date())));
 const dealing = (game: string) => only.length === 0 || only.includes(game);
 /** The days of a game that stay as they are: those played, or all of them if it isn't one being dealt. */
-const keep = <K extends keyof Schedule>(game: K) => (before[game] ?? []).slice(0, dealing(game) ? played : DAYS) as Schedule[K];
+const keep = <K extends keyof Schedule>(game: K) =>
+  (before[game] ?? []).slice(0, dealing(game) ? played : DAYS) as Schedule[K];
 
 const appearances = new Map<string, number>();
 for (const p of players) appearances.set(p.name, Math.max(p.apps, appearances.get(p.name) ?? 0));
@@ -54,13 +60,19 @@ while (who.length < DAYS) {
 
 /** Every square has at least this many who fit. */
 const FIT = 6;
-const fit = (a: number, b: number) => players.filter((p) => p.clubs.includes(a) && p.clubs.includes(b)).length;
+const fit = (a: number, b: number) =>
+  players.filter((p) => p.clubs.includes(a) && p.clubs.includes(b)).length;
 const shared = CLUBS.map((_, a) => CLUBS.map((__, b) => (a === b ? 0 : fit(a, b))));
 const grid = keep("grid");
 /** A grid whichever way round it's written: the same six clubs split the same way are the same nine squares. */
-const sideways = (g: { rows: number[]; cols: number[] }) => [g.rows, g.cols].map((side) => side.toSorted((a, b) => a - b).join()).toSorted().join("|");
+const sideways = (g: { rows: number[]; cols: number[] }) =>
+  [g.rows, g.cols]
+    .map((side) => side.toSorted((a, b) => a - b).join())
+    .toSorted()
+    .join("|");
 const used = new Set(grid.map(sideways));
-const squaresOf = (g: { rows: number[]; cols: number[] }) => g.rows.flatMap((r) => g.cols.map((c) => [r, c].toSorted((a, b) => a - b).join()));
+const squaresOf = (g: { rows: number[]; cols: number[] }) =>
+  g.rows.flatMap((r) => g.cols.map((c) => [r, c].toSorted((a, b) => a - b).join()));
 for (let deal = 0; grid.length < DAYS; deal++) {
   const picked = shuffled([...CLUBS.keys()], `${deal}:grid`).slice(0, 6);
   const next = { rows: picked.slice(0, 3), cols: picked.slice(3) };
@@ -69,7 +81,11 @@ for (let deal = 0; grid.length < DAYS; deal++) {
   const recent = new Set(grid.slice(-4).flatMap(squaresOf));
   const yesterday = grid.at(-1);
   if (squaresOf(next).some((s) => recent.has(s))) continue;
-  if (yesterday && picked.filter((c) => [...yesterday.rows, ...yesterday.cols].includes(c)).length > 3) continue;
+  if (
+    yesterday &&
+    picked.filter((c) => [...yesterday.rows, ...yesterday.cols].includes(c)).length > 3
+  )
+    continue;
   grid.push(next);
   used.add(sideways(next));
 }
@@ -80,7 +96,7 @@ function gaps(answer: string) {
   const real = fold(answer).split(" ").map(consonants).filter(Boolean).join(" ");
   for (let go = 0; go < 60; go++) {
     const bits: string[] = [];
-    for (let i = 0; i < all.length; ) {
+    for (let i = 0; i < all.length;) {
       const size = 2 + (hash(`${answer}:${go}:${bits.length}`) % 3);
       bits.push(all.slice(i, i + size));
       i += size;
@@ -92,21 +108,37 @@ function gaps(answer: string) {
 }
 
 type Clue = { a: string; n?: string };
-const LISTS = JSON.parse(readFileSync("data/vowels.json", "utf8")) as Record<"grounds" | "nick" | "clubs" | "man" | "sco" | "goals", string>;
-const pairs = (list: string): Clue[] => list.split(";").map((x) => ({ a: x.split("|")[0], n: x.split("|")[1] }));
+const LISTS = JSON.parse(readFileSync("data/vowels.json", "utf8")) as Record<
+  "grounds" | "nick" | "clubs" | "man" | "sco" | "goals",
+  string
+>;
+const pairs = (list: string): Clue[] =>
+  list.split(";").map((x) => ({ a: x.split("|")[0], n: x.split("|")[1] }));
 const plain = (list: string): Clue[] => list.split("|").map((a) => ({ a }));
 /** Games for the clubs since 2013. Two or three seasons' worth, and the clue says which club. */
 const REGULAR = 80;
 const known = players.filter((p) => p.apps >= REGULAR && !p.hint && p.name.includes(" "));
 const knownNames = new Set(known.map((p) => p.name));
 
-const clubThemes = CLUBS.map((club, i) => ({ t: `Played for ${club}`, surname: true, q: known.filter((p) => p.clubs.includes(i)).map((p): Clue => ({ a: p.name })) }));
+const clubThemes = CLUBS.map((club, i) => ({
+  t: `Played for ${club}`,
+  surname: true,
+  q: known.filter((p) => p.clubs.includes(i)).map((p): Clue => ({ a: p.name })),
+}));
 /** How often each theme is in the hat: the longer its list, the more it can stand. */
 const others: { t: string; hat: number; q: Clue[] }[] = [
   { t: "Scottish clubs", hat: 3, q: plain(LISTS.clubs) },
   { t: "Grounds", hat: 2, q: pairs(LISTS.grounds) },
-  { t: "Ground and club", hat: 2, q: pairs(LISTS.grounds).map((g) => ({ a: `${g.a} and ${g.n}` })) },
-  { t: "Player and club, 2026–27", hat: 4, q: squad.filter((p) => knownNames.has(p.id)).map((p) => ({ a: `${p.id} and ${p.club}` })) },
+  {
+    t: "Ground and club",
+    hat: 2,
+    q: pairs(LISTS.grounds).map((g) => ({ a: `${g.a} and ${g.n}` })),
+  },
+  {
+    t: "Player and club, 2026–27",
+    hat: 4,
+    q: squad.filter((p) => knownNames.has(p.id)).map((p) => ({ a: `${p.id} and ${p.club}` })),
+  },
   { t: "Club nicknames", hat: 1, q: pairs(LISTS.nick) },
   { t: "Managers, 2026–27", hat: 1, q: pairs(LISTS.man) },
   { t: "Managed Scotland", hat: 1, q: plain(LISTS.sco) },
@@ -114,8 +146,14 @@ const others: { t: string; hat: number; q: Clue[] }[] = [
 ];
 
 const byTheme = new Map([...clubThemes, ...others].map((t) => [t.t, t]));
-const clubDeal = rounds(clubThemes.map((t) => t.t), "club themes");
-const otherDeal = rounds(others.flatMap((t) => Array.from({ length: t.hat }, (_, i) => `${t.t}#${i}`)), "other themes");
+const clubDeal = rounds(
+  clubThemes.map((t) => t.t),
+  "club themes",
+);
+const otherDeal = rounds(
+  others.flatMap((t) => Array.from({ length: t.hat }, (_, i) => `${t.t}#${i}`)),
+  "other themes",
+);
 /** Eight themes a day, three clues to each: more than two minutes' worth. Mostly players, as there are hundreds of them and only so many grounds. */
 const CLUB_THEMES = 6;
 const OTHER_THEMES = 2;
@@ -124,7 +162,8 @@ const CLUES = 3;
 const GAP = 21;
 const vowels = keep("vowels");
 const lastDay = new Map<string, number>();
-const rememberDay = (themes: Theme[], day: number) => themes.forEach((t) => t.q.forEach((c) => lastDay.set(subject(t.t, c.a), day)));
+const rememberDay = (themes: Theme[], day: number) =>
+  themes.forEach((t) => t.q.forEach((c) => lastDay.set(subject(t.t, c.a), day)));
 vowels.forEach(rememberDay);
 while (vowels.length < DAYS) {
   const day = vowels.length;
@@ -134,12 +173,21 @@ while (vowels.length < DAYS) {
     if (today.some((t) => t.t === name)) return;
     const theme = byTheme.get(name)!;
     const rest = (c: Clue) => day - (lastDay.get(subject(name, c.a)) ?? -DAYS);
-    const rested = theme.q.filter((c) => consonants(c.a).length > 3 && rest(c) > GAP && !said.has(subject(name, c.a))).toSorted((a, b) => rest(b) - rest(a));
+    const rested = theme.q
+      .filter((c) => consonants(c.a).length > 3 && rest(c) > GAP && !said.has(subject(name, c.a)))
+      .toSorted((a, b) => rest(b) - rest(a));
     if (rested.length < CLUES) return;
     // Any of the half that's been away longest, so none is overused and no three go round together
-    const q = shuffled(rested.slice(0, Math.max(CLUES, Math.ceil(rested.length / 2))), `${day}:${name}`).slice(0, CLUES);
+    const q = shuffled(
+      rested.slice(0, Math.max(CLUES, Math.ceil(rested.length / 2))),
+      `${day}:${name}`,
+    ).slice(0, CLUES);
     for (const c of q) said.add(subject(name, c.a));
-    today.push({ t: name, ...("surname" in theme && { surname: true }), q: q.map((c): VowelsClue => ({ a: c.a, c: gaps(c.a), ...(c.n && { n: c.n }) })) });
+    today.push({
+      t: name,
+      ...("surname" in theme && { surname: true }),
+      q: q.map((c): VowelsClue => ({ a: c.a, c: gaps(c.a), ...(c.n && { n: c.n }) })),
+    });
   };
   const deal = (from: Iterator<string>, until: number) => {
     for (let go = 0; today.length < until; go++) {
@@ -167,7 +215,9 @@ while (sequences.length < DAYS) {
   const lately = new Set(sequences.slice(-REST).flatMap((day) => day.map((q) => q.p)));
   const today: CareerRow[] = [];
   while (today.length < QUESTIONS) {
-    const next = waiting.findIndex(([p, , c]) => !lately.has(p) && !today.some((t) => t[0] === p || t[2][3][0] === c[3][0]));
+    const next = waiting.findIndex(
+      ([p, , c]) => !lately.has(p) && !today.some((t) => t[0] === p || t[2][3][0] === c[3][0]),
+    );
     if (next < 0) waiting.push(byKey.get(careerDeal.next().value!)!);
     else today.push(...waiting.splice(next, 1));
   }
@@ -175,5 +225,10 @@ while (sequences.length < DAYS) {
 }
 
 const lines = (list: unknown[]) => `[\n${list.map((x) => JSON.stringify(x)).join(",\n")}\n]`;
-writeFileSync(FILE, `{\n"who": ${lines(who)},\n"grid": ${lines(grid)},\n"vowels": ${lines(vowels)},\n"sequences": ${lines(sequences)}\n}\n`);
-console.log(`${DAYS} days written${only.length > 0 ? `, only ${only.join(" and ")} dealt again` : ""}, the first ${played} kept. ${faces.length} players to guess, ${careers.length} careers.`);
+writeFileSync(
+  FILE,
+  `{\n"who": ${lines(who)},\n"grid": ${lines(grid)},\n"vowels": ${lines(vowels)},\n"sequences": ${lines(sequences)}\n}\n`,
+);
+console.log(
+  `${DAYS} days written${only.length > 0 ? `, only ${only.join(" and ")} dealt again` : ""}, the first ${played} kept. ${faces.length} players to guess, ${careers.length} careers.`,
+);

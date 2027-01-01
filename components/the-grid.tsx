@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { motion } from "motion/react";
+import { useRef, useState } from "react";
+
 import { Quiet } from "@/components/button";
 import { CardSkeleton } from "@/components/card-skeleton";
 import { FullTime } from "@/components/full-time";
@@ -43,7 +44,11 @@ function Loaded({ day }: { day: number }) {
   if (failed) return <NotLoaded />;
   if (!game) return <CardSkeleton />;
   const { view, record } = game;
-  const at = view.over ? -1 : picked !== null && !view.squares[picked].player ? picked : firstEmpty(view);
+  const at = view.over
+    ? -1
+    : picked !== null && !view.squares[picked].player
+      ? picked
+      : firstEmpty(view);
   const clubs = (i: number) => `${view.rows[Math.floor(i / SIZE)]} and ${view.cols[i % SIZE]}`;
 
   const go = async (next: GridRecord) => {
@@ -92,7 +97,15 @@ function Loaded({ day }: { day: number }) {
     >
       {view.over ? (
         <>
-          <FullTime game="grid" day={view.day} score={view.score} rows={gridSquares(view)} history={view.history} fresh={ended} perfect={view.score === SQUARES}>
+          <FullTime
+            game="grid"
+            day={view.day}
+            score={view.score}
+            rows={gridSquares(view)}
+            history={view.history}
+            fresh={ended}
+            perfect={view.score === SQUARES}
+          >
             {said && <Say>{said}</Say>}
           </FullTime>
           <div className="mt-5 flex flex-col gap-1">
@@ -139,12 +152,25 @@ function Loaded({ day }: { day: number }) {
   );
 }
 
-function Board({ view, at, shot, onPick }: { view: GridView; at: number; shot: { square: number; hit: boolean; go: number } | null; onPick: (i: number) => void }) {
+function Board({
+  view,
+  at,
+  shot,
+  onPick,
+}: {
+  view: GridView;
+  at: number;
+  shot: { square: number; hit: boolean; go: number } | null;
+  onPick: (i: number) => void;
+}) {
   return (
     <div className="grid grid-cols-[1.02fr_repeat(3,1fr)] gap-x-[7px] gap-y-2">
       <span aria-hidden />
       {view.cols.map((c) => (
-        <span key={c} className="display grid items-end pb-[3px] text-center text-[clamp(13px,3.7vw,20px)]">
+        <span
+          key={c}
+          className="display grid items-end pb-[3px] text-center text-[clamp(13px,3.7vw,20px)]"
+        >
           {c}
         </span>
       ))}
@@ -166,8 +192,16 @@ function Board({ view, at, shot, onPick }: { view: GridView; at: number; shot: {
                 disabled={!!name || view.over}
                 onClick={() => onPick(i)}
                 initial={mine && shot.hit ? { scale: 1.6, rotate: 10, opacity: 0 } : false}
-                animate={mine && !shot.hit ? { x: [0, -7, 7, -5, 5, 0] } : { scale: 1, rotate: 0, opacity: 1, x: 0 }}
-                transition={mine && shot.hit ? { type: "spring", stiffness: 460, damping: 17 } : { duration: 0.35 }}
+                animate={
+                  mine && !shot.hit
+                    ? { x: [0, -7, 7, -5, 5, 0] }
+                    : { scale: 1, rotate: 0, opacity: 1, x: 0 }
+                }
+                transition={
+                  mine && shot.hit
+                    ? { type: "spring", stiffness: 460, damping: 17 }
+                    : { duration: 0.35 }
+                }
                 style={{ "--l": short ? longest(short) : 9 } as React.CSSProperties}
                 className={cn(
                   "tile display aspect-square min-w-0 p-0 text-[clamp(11px,min(4vw,30vw/var(--l)),20px)] break-words",

@@ -1,12 +1,18 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, Lilita_One } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PREPAINT } from "@/lib/preferences";
+
 import "./globals.css";
 
-const display = Lilita_One({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-display-face" });
+const display = Lilita_One({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-display-face",
+});
 const sans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans-face" });
 
 // Shared links need absolute addresses for their images

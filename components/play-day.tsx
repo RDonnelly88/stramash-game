@@ -1,14 +1,20 @@
 "use client";
 
-import { Fragment, Suspense, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
-import { MotionConfig } from "motion/react";
 import { History } from "lucide-react";
+import { MotionConfig } from "motion/react";
+import { usePathname } from "next/navigation";
+import { Fragment, Suspense, type ReactNode } from "react";
+
 import { CardSkeleton } from "@/components/card-skeleton";
 import { usePlayDay } from "@/hooks/use-play-day";
 import { dateOfDay } from "@/lib/puzzle";
 
-const longDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
 const dateOf = (day: number) => longDate.format(new Date(`${dateOfDay(day)}T00:00:00Z`));
 
 /**
@@ -40,7 +46,10 @@ function Picked({ children }: { children: (day: number) => ReactNode }) {
 function CatchUp({ day }: { day: number }) {
   const path = usePathname();
   return (
-    <aside aria-label="Catch-up" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border-3 border-dashed border-pink px-4 py-2.5">
+    <aside
+      aria-label="Catch-up"
+      className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border-3 border-dashed border-pink px-4 py-2.5"
+    >
       <p className="mr-auto flex items-center gap-2 font-semibold">
         <History className="size-5 shrink-0 text-pink" aria-hidden />
         {dateOf(day)}. No streak for this one.

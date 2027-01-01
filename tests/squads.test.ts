@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { inSquadOn, notInSquadOn, suggest } from "@/lib/names";
 import { squadOn, squadPlayer } from "@/lib/server/data";
 import { whoView } from "@/lib/server/who";
@@ -17,7 +18,10 @@ vi.mock("@/data/game/squads.json", () => ({
 vi.mock("@/lib/server/schedule", () => ({ whoOn: () => "Leaver" }));
 
 describe("the squads from day to day", () => {
-  const names = (day: number) => squadOn(day).map((p) => p.id).toSorted();
+  const names = (day: number) =>
+    squadOn(day)
+      .map((p) => p.id)
+      .toSorted();
 
   it("are who was there on the day", () => {
     expect(names(1)).toEqual(["Ageless", "Leaver", "Mover", "Stayer"]);
@@ -33,10 +37,14 @@ describe("the squads from day to day", () => {
   });
 
   it("mark a day already played as it was played, moves and all", () => {
-    const club = (day: number) => whoView(day, { guesses: ["Mover", "Leaver"] })!.lines[0].clues[0].value;
+    const club = (day: number) =>
+      whoView(day, { guesses: ["Mover", "Leaver"] })!.lines[0].clues[0].value;
     expect(club(9)).toBe("Dundee");
     expect(club(10)).toBe("Hibs");
-    expect(whoView(300, { guesses: ["Leaver"] })).toMatchObject({ found: true, answer: { club: "Celtic" } });
+    expect(whoView(300, { guesses: ["Leaver"] })).toMatchObject({
+      found: true,
+      answer: { club: "Celtic" },
+    });
   });
 
   it("suggest a name only on the days it could be guessed", () => {
@@ -47,13 +55,24 @@ describe("the squads from day to day", () => {
 
   it("mark a player whose birthday isn't known on everything but his age", () => {
     const clues = whoView(1, { guesses: ["Ageless"] })!.lines[0].clues;
-    expect(clues.find((c) => c.label === "age")).toEqual({ label: "age", value: "?", state: "wrong" });
+    expect(clues.find((c) => c.label === "age")).toEqual({
+      label: "age",
+      value: "?",
+      state: "wrong",
+    });
     expect(clues.find((c) => c.label === "nation")!.state).toBe("right");
   });
 
   it("say who isn't in one, but not of someone here, joining tomorrow or known by another name", () => {
-    const everyone = ["Stayer", "Leaver", "Signing", "Cameron Devlin", "Long Gone"].map((n) => ({ n }));
-    const squads = [{ n: "Stayer" }, { n: "Leaver", u: 20 }, { n: "Signing", f: 5 }, { n: "Cammy Devlin", k: "cameron devlin" }];
+    const everyone = ["Stayer", "Leaver", "Signing", "Cameron Devlin", "Long Gone"].map((n) => ({
+      n,
+    }));
+    const squads = [
+      { n: "Stayer" },
+      { n: "Leaver", u: 20 },
+      { n: "Signing", f: 5 },
+      { n: "Cammy Devlin", k: "cameron devlin" },
+    ];
     const out = (day: number) => notInSquadOn(day, everyone, squads).map((p) => p.n);
     expect(out(4)).toEqual(["Long Gone"]);
     expect(out(20)).toEqual(["Leaver", "Long Gone"]);

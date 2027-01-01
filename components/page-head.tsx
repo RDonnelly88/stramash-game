@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 export function PageHead({ title, help }: { title: string; help: ReactNode }) {
   return (
     <header className="mb-5">
-      <h1 className="display text-[clamp(46px,13.5vw,80px)] text-balance [text-shadow:3px_4px_0_var(--line)]">{title}</h1>
+      <h1 className="display text-[clamp(46px,13.5vw,80px)] text-balance [text-shadow:3px_4px_0_var(--line)]">
+        {title}
+      </h1>
       <p className="mt-2.5 text-[17px] font-semibold">{help}</p>
     </header>
   );

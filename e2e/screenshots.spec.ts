@@ -1,10 +1,11 @@
 import { test, type Page } from "@playwright/test";
+
+import { CLUBS } from "../lib/clubs";
+import { split } from "../lib/names";
 import { squadOn } from "../lib/server/data";
 import { clubsAt } from "../lib/server/grid";
 import { sequencesOn, whoOn, wallOn } from "../lib/server/schedule";
 import { cluesOn } from "../lib/server/vowels";
-import { CLUBS } from "../lib/clubs";
-import { split } from "../lib/names";
 import { solveGrid } from "../tests/solve";
 import { name, today } from "./play";
 
@@ -17,12 +18,17 @@ for (const theme of ["light", "dark"] as const) {
       await page.waitForLoadState("networkidle");
       // Fades still run with motion reduced, some of them one after another
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: `e2e/screenshots/${project}-${title}-${theme}.png`, fullPage: true });
+      await page.screenshot({
+        path: `e2e/screenshots/${project}-${title}-${theme}.png`,
+        fullPage: true,
+      });
     }
 
     test("who is it", async ({ page }, { project }) => {
       const answer = whoOn(today());
-      const others = squadOn(today()).filter((p) => p.id !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
+      const others = squadOn(today()).filter(
+        (p) => p.id !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id),
+      );
       await page.goto("/");
       await page.getByText("8 guesses left").waitFor();
       await snap(page, "who", project.name);
@@ -38,7 +44,14 @@ for (const theme of ["light", "dark"] as const) {
     test("the grid", async ({ page }, { project }) => {
       await page.goto("/grid");
       const nine = solveGrid(today());
-      const pick = (i: number) => page.getByRole("button", { name: clubsAt(today(), i).map((k) => CLUBS[k]).join(" and ") }).click();
+      const pick = (i: number) =>
+        page
+          .getByRole("button", {
+            name: clubsAt(today(), i)
+              .map((k) => CLUBS[k])
+              .join(" and "),
+          })
+          .click();
       await page.getByText("9 shots left").waitFor();
       for (const i of [0, 4, 5]) {
         await pick(i);
@@ -80,7 +93,10 @@ for (const theme of ["light", "dark"] as const) {
       const pick = async (names: string[]) => {
         for (const n of names) {
           const { first, last } = clubs ? { first: "", last: n } : split(n);
-          await page.getByRole("main").getByRole("button", { name: first ? `${first} ${last}` : last, exact: true }).click();
+          await page
+            .getByRole("main")
+            .getByRole("button", { name: first ? `${first} ${last}` : last, exact: true })
+            .click();
         }
       };
       await page.goto("/wall");

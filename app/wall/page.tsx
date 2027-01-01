@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { TheWall } from "@/components/the-wall";
-import { MAIN, PageHead } from "@/components/page-head";
 
-export const metadata: Metadata = { title: "The wall", description: "Find four groups. Then name the links." };
+import { MAIN, PageHead } from "@/components/page-head";
+import { TheWall } from "@/components/the-wall";
+
+export const metadata: Metadata = {
+  title: "The wall",
+  description: "Find four groups. Then name the links.",
+};
 
 export default function WallPage() {
   return (

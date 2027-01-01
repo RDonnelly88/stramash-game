@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import { MAIN, PageHead } from "@/components/page-head";
 import { Sequences } from "@/components/sequences";
 

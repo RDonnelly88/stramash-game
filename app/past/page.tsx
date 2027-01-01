@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { PastDays } from "@/components/past-days";
+
 import { MAIN, PageHead } from "@/components/page-head";
+import { PastDays } from "@/components/past-days";
 
 export const metadata: Metadata = { title: "Past days", description: "Missed one? Play it now." };
 

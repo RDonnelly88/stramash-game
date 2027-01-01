@@ -15,7 +15,14 @@ function audio() {
   return context;
 }
 
-type Note = { at?: number; from: number; to?: number; seconds: number; peak?: number; type?: OscillatorType };
+type Note = {
+  at?: number;
+  from: number;
+  to?: number;
+  seconds: number;
+  peak?: number;
+  type?: OscillatorType;
+};
 
 function play(notes: Note[]) {
   const ctx = audio();
@@ -37,10 +44,20 @@ function play(notes: Note[]) {
 }
 
 /** A tile picked up or put down. */
-export const playPick = (down = false) => play([{ from: down ? 420 : 560, to: down ? 360 : 700, seconds: 0.07, peak: 0.08 }]);
+export const playPick = (down = false) =>
+  play([{ from: down ? 420 : 560, to: down ? 360 : 700, seconds: 0.07, peak: 0.08 }]);
 
 /** Tiles turning over, one after another. */
-export const playFlips = (count: number, gap: number) => play(Array.from({ length: count }, (_, i) => ({ at: i * gap, from: 300 + i * 40, to: 520 + i * 40, seconds: 0.06, peak: 0.07 })));
+export const playFlips = (count: number, gap: number) =>
+  play(
+    Array.from({ length: count }, (_, i) => ({
+      at: i * gap,
+      from: 300 + i * 40,
+      to: 520 + i * 40,
+      seconds: 0.06,
+      peak: 0.07,
+    })),
+  );
 
 /** Right: two notes up. */
 export const playRight = () =>

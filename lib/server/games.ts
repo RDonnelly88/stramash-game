@@ -18,7 +18,11 @@ type Marker = {
   history: (past: unknown) => Record<string, number | null>;
 };
 
-const marker = <R>(read: (value: unknown) => R | null, view: (day: number, record: R) => object | null, history: Marker["history"]): Marker => ({
+const marker = <R>(
+  read: (value: unknown) => R | null,
+  view: (day: number, record: R) => object | null,
+  history: Marker["history"],
+): Marker => ({
   view(day, value) {
     const record = read(value);
     return record && view(day, record);

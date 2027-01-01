@@ -6,7 +6,14 @@ import { vowelsOn } from "./schedule";
 const surname = (name: string) => name.slice(name.indexOf(" ") + 1);
 
 /** The day's clues in order, each with its theme. */
-export const cluesOn = (day: number) => vowelsOn(day).flatMap((theme) => theme.q.map((q) => ({ ...q, theme: theme.t, surname: theme.surname ? surname(q.a) : undefined })));
+export const cluesOn = (day: number) =>
+  vowelsOn(day).flatMap((theme) =>
+    theme.q.map((q) => ({
+      ...q,
+      theme: theme.t,
+      surname: theme.surname ? surname(q.a) : undefined,
+    })),
+  );
 
 export function vowelsView(day: number, record: VowelsRecord): VowelsView | null {
   if (record.started === undefined) return { day, phase: "ready", done: [], right: 0 };
@@ -14,7 +21,12 @@ export function vowelsView(day: number, record: VowelsRecord): VowelsView | null
   if (record.said.length > clues.length) return null;
   const done = record.said.map((said, i) => {
     const { c, a, n, surname } = clues[i];
-    return { text: c, answer: a, ...(n && { note: n }), right: said !== null && (says(said, a) || (surname !== undefined && says(said, surname))) };
+    return {
+      text: c,
+      answer: a,
+      ...(n && { note: n }),
+      right: said !== null && (says(said, a) || (surname !== undefined && says(said, surname))),
+    };
   });
   // A wrong answer is handed back unmarked, and the clue stands
   const refused = record.said.length > 0 && record.said.at(-1) !== null && !done.at(-1)!.right;
@@ -22,7 +34,8 @@ export function vowelsView(day: number, record: VowelsRecord): VowelsView | null
   const next = clues[done.length];
   const over = record.stopped === true || !next;
   // The clue on the board when time ran out counts as missed, so its answer is told too
-  if (over && next) done.push({ text: next.c, answer: next.a, ...(next.n && { note: next.n }), right: false });
+  if (over && next)
+    done.push({ text: next.c, answer: next.a, ...(next.n && { note: next.n }), right: false });
   return {
     day,
     phase: over ? "end" : "play",

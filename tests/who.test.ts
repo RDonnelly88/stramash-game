@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { squadOn } from "@/lib/server/data";
 import { whoOn } from "@/lib/server/schedule";
 import { ageOn, whoHistory, whoView } from "@/lib/server/who";
@@ -24,17 +25,27 @@ describe("Who is it?", () => {
   it("marks every clue right for the right player", () => {
     const view = whoView(1, { guesses: [others[0], answer.id] })!;
     expect(view.lines[1].clues.every((c) => c.state === "right" && !c.arrow)).toBe(true);
-    expect(view).toMatchObject({ over: true, found: true, answer: { name: answer.id, club: answer.club } });
+    expect(view).toMatchObject({
+      over: true,
+      found: true,
+      answer: { name: answer.id, club: answer.club },
+    });
   });
 
   it("points a number towards the answer", () => {
-    const older = squad.find((p) => ageOn(p.born, "2026-12-20") > ageOn(answer.born, "2026-12-20"))!;
+    const older = squad.find(
+      (p) => ageOn(p.born, "2026-12-20") > ageOn(answer.born, "2026-12-20"),
+    )!;
     const age = whoView(1, { guesses: [older.id] })!.lines[0].clues.find((c) => c.label === "age")!;
     expect(age.arrow).toBe("down");
   });
 
   it("ends after the last guess, or when they give up", () => {
-    expect(whoView(1, { guesses: others.slice(0, GUESSES) })).toMatchObject({ over: true, found: false, left: 0 });
+    expect(whoView(1, { guesses: others.slice(0, GUESSES) })).toMatchObject({
+      over: true,
+      found: false,
+      left: 0,
+    });
     expect(whoView(1, { guesses: [], ended: true })).toMatchObject({ over: true, found: false });
   });
 

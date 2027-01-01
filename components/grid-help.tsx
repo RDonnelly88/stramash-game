@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+
 import { usePlayDay } from "@/hooks/use-play-day";
 import { wholeCareers } from "@/lib/grid";
 
@@ -17,5 +18,7 @@ export function GridHelp() {
 
 function Rule() {
   const { day } = usePlayDay();
-  return day === null || wholeCareers(day) ? GRID_HELP : "Played for both since the 2013–14 season. Nine shots.";
+  return day === null || wholeCareers(day)
+    ? GRID_HELP
+    : "Played for both since the 2013–14 season. Nine shots.";
 }

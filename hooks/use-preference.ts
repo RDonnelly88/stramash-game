@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+
 import { PREFERENCES, type Theme } from "@/lib/preferences";
 
 const DARK = "(prefers-color-scheme: dark)";

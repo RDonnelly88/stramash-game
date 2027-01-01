@@ -4,6 +4,15 @@
  */
 export type Square = "right" | "near" | "wrong" | "one" | "two" | "three" | "four";
 
-const EMOJI: Record<Square, string> = { right: "🟩", near: "🟨", wrong: "⬜", one: "🟩", two: "🟨", three: "🟪", four: "🟦" };
+const EMOJI: Record<Square, string> = {
+  right: "🟩",
+  near: "🟨",
+  wrong: "⬜",
+  one: "🟩",
+  two: "🟨",
+  three: "🟪",
+  four: "🟦",
+};
 
-export const emoji = (rows: Square[][]) => rows.map((r) => r.map((s) => EMOJI[s]).join("")).join("\n");
+export const emoji = (rows: Square[][]) =>
+  rows.map((r) => r.map((s) => EMOJI[s]).join("")).join("\n");

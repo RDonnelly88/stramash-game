@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, GAME_KEYS, byDay, shareDay, shareGame, shareLink, stats, streak, type GameKey, type History } from "@/lib/records";
+
+import {
+  GAMES,
+  GAME_KEYS,
+  byDay,
+  shareDay,
+  shareGame,
+  shareLink,
+  stats,
+  streak,
+  type GameKey,
+  type History,
+} from "@/lib/records";
 import { emoji } from "@/lib/squares";
 
 const history = (...days: [number, number | null][]): History => new Map(days);
-const value = (game: GameKey, days: History, label: string, today = 3, late?: Set<number>) => stats(game, days, today, late).find((s) => s.label === label)?.value;
+const value = (game: GameKey, days: History, label: string, today = 3, late?: Set<number>) =>
+  stats(game, days, today, late).find((s) => s.label === label)?.value;
 
 describe("a streak", () => {
   it("counts back from today, or from yesterday while today's still to play", () => {
@@ -84,7 +97,9 @@ describe("a day's mark", () => {
 describe("what's shared", () => {
   it("is one game's result, its squares, and where to play", () => {
     const squares = emoji([["wrong", "right"], ["near"]]);
-    expect(shareGame("who", 12, 2, squares, "https://example.test")).toBe("Stramash #12 · Who is it? 2/8\n⬜🟩\n🟨\nhttps://example.test");
+    expect(shareGame("who", 12, 2, squares, "https://example.test")).toBe(
+      "Stramash #12 · Who is it? 2/8\n⬜🟩\n🟨\nhttps://example.test",
+    );
     expect(shareGame("who", 12, null, "", "x")).toContain("Who is it? X/8");
   });
 
@@ -94,7 +109,9 @@ describe("what's shared", () => {
   });
 
   it("has a line for each game finished, in the games' order, and none for the rest", () => {
-    expect(shareDay(4, { vowels: 11, who: null, sequences: 8 }, "https://example.test").split("\n")).toEqual([
+    expect(
+      shareDay(4, { vowels: 11, who: null, sequences: 8 }, "https://example.test").split("\n"),
+    ).toEqual([
       "Stramash #4",
       "Who is it? X/8",
       "Sequences 8/15",

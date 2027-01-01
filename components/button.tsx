@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+
 import { cn } from "@/lib/cn";
 
 /** The thing to press: lime, outlined, with a shadow it sinks into. */
@@ -18,5 +19,14 @@ export function Go({ className, ...props }: ComponentProps<"button">) {
 
 /** The other thing to press. */
 export function Quiet({ className, ...props }: ComponentProps<"button">) {
-  return <button type="button" {...props} className={cn("display inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-[19px] whitespace-nowrap hover:bg-soft disabled:text-muted disabled:hover:bg-transparent", className)} />;
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "display inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-[19px] whitespace-nowrap hover:bg-soft disabled:text-muted disabled:hover:bg-transparent",
+        className,
+      )}
+    />
+  );
 }
