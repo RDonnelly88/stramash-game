@@ -43,7 +43,7 @@ export function useDayGame<K extends GameKey>(key: K, day: number) {
       const record = store.load(d) ?? UNPLAYED[key];
       return { record, view: await ask(key, d, record) };
     };
-    (async () => {
+    void (async () => {
       let opened = await open(day);
       // The server's day can be behind the browser's: a clock set forward gets today's game, not tomorrow's
       if (opened.view && opened.view.day !== day) opened = await open(opened.view.day);

@@ -34,8 +34,9 @@ export function vowelsView(day: number, record: VowelsRecord): VowelsView | null
   const next = clues[done.length];
   const over = record.stopped === true || !next;
   // The clue on the board when time ran out counts as missed, so its answer is told too
-  if (over && next)
+  if (over && next) {
     done.push({ text: next.c, answer: next.a, ...(next.n && { note: next.n }), right: false });
+  }
   return {
     day,
     phase: over ? "end" : "play",

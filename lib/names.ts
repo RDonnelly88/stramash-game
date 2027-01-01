@@ -13,14 +13,14 @@ export const idOf = (p: { n: string; h?: string }) => (p.h ? `${p.n} (${p.h})` :
 /** Names as typed on a phone: no accents, no apostrophes, hyphens as spaces, any case. */
 export function fold(text: string) {
   return text
-    .replace(/[øØ]/g, "o")
-    .replace(/[łŁ]/g, "l")
-    .replace(/[đĐ]/g, "d")
+    .replaceAll(/[øØ]/g, "o")
+    .replaceAll(/[łŁ]/g, "l")
+    .replaceAll(/[đĐ]/g, "d")
     .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
+    .replaceAll(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/-/g, " ")
-    .replace(/[^a-z ]/g, "");
+    .replaceAll("-", " ")
+    .replaceAll(/[^a-z ]/g, "");
 }
 
 /** First names small, surnames large: what fits on a tile. A one-word name is all surname. */
@@ -54,9 +54,7 @@ export function suggest(
 /** Everyone who isn't in a squad on a day, for saying so when they're typed. Someone about to join one isn't told he's in none. */
 export function notInSquadOn(day: number, everyone: Named[], squads: SquadName[]) {
   const here = new Set(
-    squads
-      .filter((p) => day < (p.u ?? Infinity))
-      .flatMap((p) => [fold(p.n), ...(p.k ? [p.k] : [])]),
+    squads.flatMap((p) => (day < (p.u ?? Infinity) ? [fold(p.n), ...(p.k ? [p.k] : [])] : [])),
   );
   return everyone.filter((p) => !here.has(fold(p.n)));
 }
@@ -67,8 +65,9 @@ export function slips(a: string, b: string, limit: number) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];
-    for (let j = 1; j <= b.length; j++)
+    for (let j = 1; j <= b.length; j++) {
       next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
     row = next;
   }
   return row[b.length];

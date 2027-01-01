@@ -52,7 +52,7 @@ describe("missing vowels", () => {
 
   it("takes a surname alone for a player", () => {
     const at = clues.findIndex((c) => c.surname);
-    const said = [...Array(at).fill(null), clues[at].surname!];
+    const said = [...new Array(at).fill(null), clues[at].surname!];
     expect(play(said)!.done[at].right).toBe(true);
   });
 

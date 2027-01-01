@@ -24,8 +24,9 @@ export function readVowels(value: unknown): VowelsRecord | null {
     !Array.isArray(said) ||
     said.length > MOST ||
     !said.every((s) => s === null || (typeof s === "string" && s.length <= 80))
-  )
+  ) {
     return null;
+  }
   return {
     said,
     ...(typeof started === "number" && { started }),
@@ -36,12 +37,12 @@ export function readVowels(value: unknown): VowelsRecord | null {
 /** The letters of an answer, run together. "And" goes, so "Ibrox and Rangers" and "Ibrox Rangers" are one answer. */
 const letters = (text: string) =>
   fold(text)
-    .replace(/\band\b/g, " ")
-    .replace(/ /g, "");
+    .replaceAll(/\band\b/g, " ")
+    .replaceAll(" ", "");
 
 export const consonants = (text: string) =>
   letters(text)
-    .replace(/[aeiou]/g, "")
+    .replaceAll(/[aeiou]/g, "")
     .toUpperCase();
 
 /** Who or what a clue is about, so a ground is the same ground with its club beside it or without. */

@@ -9,7 +9,7 @@ export async function name(page: Page, id: string) {
   const bare = id.replace(/ \(.*/, "");
   const box = page.getByRole("combobox");
   await box.fill(bare);
-  const hint = id.slice(bare.length).replace(/[()]/g, "").trim();
+  const hint = id.slice(bare.length).replaceAll(/[()]/g, "").trim();
   await page
     .getByRole("option", { name: hint ? `${bare} ${hint}` : bare, exact: true })
     .first()

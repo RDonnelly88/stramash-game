@@ -84,8 +84,9 @@ for (let deal = 0; grid.length < DAYS; deal++) {
   if (
     yesterday &&
     picked.filter((c) => [...yesterday.rows, ...yesterday.cols].includes(c)).length > 3
-  )
+  ) {
     continue;
+  }
   grid.push(next);
   used.add(sideways(next));
 }

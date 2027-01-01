@@ -57,8 +57,9 @@ export function readWall(value: unknown): WallRecord | null {
     !Array.isArray(links) ||
     links.length > 4 ||
     !links.every((l) => typeof l === "boolean")
-  )
+  ) {
     return null;
+  }
   const four = (f: unknown) =>
     Array.isArray(f) &&
     f.length === 4 &&
