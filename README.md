@@ -56,6 +56,8 @@ npm run e2e:shots   # screenshots of every screen, into e2e/screenshots/
 | `app/`, `components/`, `hooks/` | The site                                                                                    |
 | `lib/`                          | Each game's rules, shared by the browser and the server                                     |
 | `lib/server/`                   | Marking. Only this code reads the answers                                                   |
+| `lib/queries.ts`, `lib/api.ts`  | Everything the site asks for or sends, through React Query                                  |
+| `lib/motion.ts`                 | How things move, with Motion                                                                |
 | `data/game/`                    | What the games are drawn from: players, squads, careers, walls and the year's schedule      |
 | `public/names/`                 | The names the boxes suggest. No clubs, as these go to the browser                           |
 | `scripts/schedule.ts`           | Deals the year                                                                              |

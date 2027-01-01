@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { ICON_BUTTON, SoundToggle, ThemeToggle } from "@/components/toggles";
 import { cn } from "@/lib/cn";
+import { SLIDE } from "@/lib/motion";
 import { GAMES, GAME_KEYS } from "@/lib/records";
 
 export function SiteHeader() {
@@ -51,7 +52,7 @@ export function SiteHeader() {
                     layoutId="here"
                     aria-hidden
                     className="absolute inset-0 rounded-full bg-pink"
-                    transition={{ type: "spring", stiffness: 480, damping: 34 }}
+                    transition={SLIDE}
                   />
                 )}
                 <span className="relative">{short}</span>

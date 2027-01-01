@@ -11,9 +11,10 @@ import { FullTime } from "@/components/full-time";
 import { GameCard, LOST, NotLoaded, Say } from "@/components/game-card";
 import { PlayDay } from "@/components/play-day";
 import { useClock } from "@/hooks/use-clock";
-import { useDayGame } from "@/hooks/use-day-game";
 import { cn } from "@/lib/cn";
+import { POP, SETTLE, SLIDE, TURN } from "@/lib/motion";
 import { longest, split } from "@/lib/names";
+import { useDayGame } from "@/lib/queries";
 import { playEnd, playPick, playRight, playTick, playWin, playWrong } from "@/lib/sound";
 import {
   GROUPS,
@@ -38,10 +39,10 @@ export function TheWall() {
 }
 
 function Loaded({ day }: { day: number }) {
-  const { game, failed, send } = useDayGame("wall", day);
+  const { game, failed, send, sending } = useDayGame("wall", day);
   if (failed) return <NotLoaded />;
   if (!game) return <CardSkeleton />;
-  return <Wall view={game.view} record={game.record} send={send} />;
+  return <Wall view={game.view} record={game.record} send={send} sending={sending} />;
 }
 
 /** How close the last four were. It stays up while the next four are picked. */
@@ -55,17 +56,18 @@ function Wall({
   view,
   record,
   send,
+  sending,
 }: {
   view: WallView;
   record: WallRecord;
   send: (record: WallRecord) => Promise<WallView | null>;
+  sending: boolean;
 }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const [ended, setEnded] = useState(false);
-  // A ref as well as a state: the clock asks between renders
+  // A ref as well: the clock asks between renders
   const busy = useRef(false);
-  const [waiting, setWaiting] = useState(false);
   const [board, animate] = useAnimate<HTMLDivElement>();
   const reduce = useReducedMotion();
   const { phase } = view;
@@ -73,10 +75,8 @@ function Wall({
   const go = async (next: WallRecord) => {
     if (busy.current) return null;
     busy.current = true;
-    setWaiting(true);
     const after = await send(next);
     busy.current = false;
-    setWaiting(false);
     setNote(after ? "" : LOST);
     return after;
   };
@@ -167,7 +167,7 @@ function Wall({
                         fill={row === null ? null : FILL[row]}
                         faded={phase === "link" && row !== asked}
                         picked={picked.includes(tile)}
-                        waiting={waiting && picked.length === 4 && picked.includes(tile)}
+                        waiting={sending && picked.length === 4 && picked.includes(tile)}
                         still={phase !== "play" || row !== null}
                         onPick={() => pick(tile)}
                       />
@@ -207,7 +207,7 @@ function Wall({
                 aria-live="polite"
                 initial={{ rotateX: -90, opacity: 0 }}
                 animate={{ rotateX: 0, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 260, damping: 16 }}
+                transition={TURN}
                 className={cn(
                   "display mt-2 rounded-xl border-2 border-ink px-4 py-3 text-2xl text-ink",
                   FILL[asked],
@@ -219,26 +219,26 @@ function Wall({
           </AnimatePresence>
           <div className="mt-3 flex items-center justify-end gap-1.5">
             {phase === "ready" && (
-              <Go disabled={waiting} onClick={() => go({ ...record, started: Date.now() })}>
+              <Go disabled={sending} onClick={() => go({ ...record, started: Date.now() })}>
                 Start
               </Go>
             )}
             {phase === "play" && (
-              <Quiet disabled={waiting} onClick={stop}>
+              <Quiet disabled={sending} onClick={stop}>
                 Give up
               </Quiet>
             )}
             {phase === "link" && !record.shown && (
-              <Go disabled={waiting} onClick={() => go({ ...record, shown: true })}>
+              <Go disabled={sending} onClick={() => go({ ...record, shown: true })}>
                 Show link
               </Go>
             )}
             {phase === "link" && record.shown && (
               <>
-                <Quiet disabled={waiting} onClick={() => mark(false)}>
+                <Quiet disabled={sending} onClick={() => mark(false)}>
                   Missed it
                 </Quiet>
-                <Go disabled={waiting} onClick={() => mark(true)}>
+                <Go disabled={sending} onClick={() => mark(true)}>
                   Got it
                 </Go>
               </>
@@ -281,7 +281,7 @@ function Lives({ left }: { left: number }) {
           key={i}
           initial={{ scale: 0 }}
           animate={{ scale: i < left ? 1 : 0.8 }}
-          transition={{ type: "spring", stiffness: 500, damping: 15 }}
+          transition={POP}
         >
           <Heart className={cn("size-6", i < left ? "fill-ink" : "opacity-35")} aria-hidden />
         </motion.span>
@@ -300,7 +300,7 @@ function Hidden({ at }: { at: number }) {
       exit={{ opacity: 0 }}
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: at * 0.025, type: "spring", stiffness: 420, damping: 20 }}
+      transition={{ delay: at * 0.025, ...POP }}
       className={cn(TILE, "grid place-items-center text-2xl")}
     >
       ?
@@ -341,7 +341,7 @@ function Tile({
       initial={{ rotateY: 90 }}
       animate={{ rotateY: 0, opacity: faded ? 0.35 : 1, scale: waiting ? 0.94 : 1 }}
       whileTap={still ? undefined : { scale: 0.94 }}
-      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+      transition={SLIDE}
       style={{ "--l": longest(last), zIndex: fill ? 1 : 0 } as React.CSSProperties}
       className={cn(TILE, fill, picked && "translate-y-[3px] bg-ink text-white shadow-none")}
     >
@@ -371,7 +371,7 @@ function Answer({
     <motion.li
       initial={delay === null ? false : { x: -30, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: delay ?? 0, type: "spring", stiffness: 380, damping: 24 }}
+      transition={{ delay: delay ?? 0, ...SETTLE }}
       className={cn(
         "rounded-[9px] border-2 border-ink px-2.5 pt-2.5 pb-3 text-center text-[15px] leading-snug text-ink shadow-[0_3px_0_var(--ink)]",
         fill,

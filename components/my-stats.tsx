@@ -9,9 +9,9 @@ import { NotLoaded } from "@/components/game-card";
 import { Panel } from "@/components/panel";
 import { ShareButton } from "@/components/share-buttons";
 import { StatRow } from "@/components/stat-row";
-import { useMarked } from "@/hooks/use-marked";
 import { lateDays } from "@/lib/late";
 import { dateOfDay } from "@/lib/puzzle";
+import { useMarked } from "@/lib/queries";
 import { GAMES, GAME_KEYS, byDay, shareDay, shareLink, stats, type GameKey } from "@/lib/records";
 
 /** How many days back the row under each game goes. */
@@ -22,8 +22,8 @@ const nameOf = (day: number) => weekday.format(new Date(`${dateOfDay(day)}T00:00
 
 /** Every game's record at once, and today's to share. */
 export function MyStats() {
-  const { marked, failed } = useMarked();
-  if (failed) return <NotLoaded />;
+  const { data: marked, isError } = useMarked();
+  if (isError) return <NotLoaded />;
   if (!marked) return <CardSkeleton />;
   const { day, games } = marked;
   const today = Object.fromEntries(

@@ -9,11 +9,11 @@ import { FullTime } from "@/components/full-time";
 import { GameCard, LOST, NotLoaded, Say } from "@/components/game-card";
 import { NameBox } from "@/components/name-box";
 import { PlayDay } from "@/components/play-day";
-import { useDayGame } from "@/hooks/use-day-game";
-import { useNames } from "@/hooks/use-names";
 import { cn } from "@/lib/cn";
 import { SIZE, SQUARES, gridSquares, type GridRecord, type GridView } from "@/lib/grid";
+import { POP } from "@/lib/motion";
 import { longest, split } from "@/lib/names";
+import { useDayGame, useNames } from "@/lib/queries";
 import { playEnd, playRight, playWin, playWrong } from "@/lib/sound";
 
 export function TheGrid() {
@@ -31,7 +31,7 @@ function verdict({ last }: GridView) {
 }
 
 function Loaded({ day }: { day: number }) {
-  const { game, failed, send } = useDayGame("grid", day);
+  const { game, failed, send, sending } = useDayGame("grid", day);
   const names = useNames("all");
   const box = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -39,7 +39,6 @@ function Loaded({ day }: { day: number }) {
   // The square just shot at: a hit drops in, a miss shakes. `go` starts the shake again for a second miss
   const [shot, setShot] = useState<{ square: number; hit: boolean; go: number } | null>(null);
   const [ended, setEnded] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   if (failed) return <NotLoaded />;
   if (!game) return <CardSkeleton />;
@@ -52,9 +51,7 @@ function Loaded({ day }: { day: number }) {
   const clubs = (i: number) => `${view.rows[Math.floor(i / SIZE)]} and ${view.cols[i % SIZE]}`;
 
   const go = async (next: GridRecord) => {
-    setBusy(true);
     const after = await send(next);
-    setBusy(false);
     if (!after) {
       setSaid(LOST);
       return null;
@@ -129,7 +126,7 @@ function Loaded({ day }: { day: number }) {
             label={`Name a player for ${clubs(at)}`}
             placeholder={clubs(at)}
             // Left on while a shot's marked, so a phone's keyboard stays up between shots
-            onPick={(id) => !busy && shoot(id)}
+            onPick={(id) => !sending && shoot(id)}
           />
           <Say>{said}</Say>
           <div className="flex items-center justify-between gap-3">
@@ -137,7 +134,7 @@ function Loaded({ day }: { day: number }) {
               {view.left} {view.left === 1 ? "shot" : "shots"} left
             </p>
             <Quiet
-              disabled={busy}
+              disabled={sending}
               onClick={() => {
                 setSaid("");
                 void go({ ...record, ended: true });
@@ -197,11 +194,7 @@ function Board({
                     ? { x: [0, -7, 7, -5, 5, 0] }
                     : { scale: 1, rotate: 0, opacity: 1, x: 0 }
                 }
-                transition={
-                  mine && shot.hit
-                    ? { type: "spring", stiffness: 460, damping: 17 }
-                    : { duration: 0.35 }
-                }
+                transition={mine && shot.hit ? POP : { duration: 0.35 }}
                 style={{ "--l": short ? longest(short) : 9 } as React.CSSProperties}
                 className={cn(
                   "tile display aspect-square min-w-0 p-0 text-[clamp(11px,min(4vw,30vw/var(--l)),20px)] break-words",

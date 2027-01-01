@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
@@ -23,12 +24,11 @@ export function Clock({
         aria-hidden
         className="h-3.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white"
       >
-        <div
-          className={cn(
-            "h-full transition-[width] duration-300 ease-linear motion-reduce:transition-none",
-            left <= low ? "bg-low" : "bg-ink",
-          )}
-          style={{ width: `${(left / seconds) * 100}%` }}
+        <motion.div
+          className={cn("h-full", left <= low ? "bg-low" : "bg-ink")}
+          initial={false}
+          animate={{ width: `${(left / seconds) * 100}%` }}
+          transition={{ duration: 0.3, ease: "linear" }}
         />
       </div>
       {children}

@@ -1,7 +1,6 @@
 "use client";
 
 import { History } from "lucide-react";
-import { MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Fragment, Suspense, type ReactNode } from "react";
 
@@ -35,11 +34,10 @@ function Picked({ children }: { children: (day: number) => ReactNode }) {
   if (day === null) return <CardSkeleton />;
   if (day < 1) return <p className="font-semibold">Kick-off is {dateOf(1)}.</p>;
   return (
-    // Animations follow the player's motion setting: with it reduced, things appear rather than fly in
-    <MotionConfig reducedMotion="user">
+    <>
       {late && <CatchUp day={day} />}
       <Fragment key={day}>{children(day)}</Fragment>
-    </MotionConfig>
+    </>
   );
 }
 
