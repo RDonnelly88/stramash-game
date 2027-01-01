@@ -35,7 +35,7 @@ const TICKS = 10;
 const FILL = ["bg-one", "bg-two", "bg-three", "bg-four"];
 
 export function TheWall() {
-  return <PlayDay>{(day) => <Loaded day={day} />}</PlayDay>;
+  return <PlayDay game="wall">{(day) => <Loaded day={day} />}</PlayDay>;
 }
 
 function Loaded({ day }: { day: number }) {

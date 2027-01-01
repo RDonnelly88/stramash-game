@@ -1,15 +1,17 @@
 "use client";
 
-import { Check, Download, Share2 } from "lucide-react";
-import { useState } from "react";
+import { Check, Download, Share2, Swords } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Go, Quiet } from "@/components/button";
 import { drawCard, type Card } from "@/lib/share-card";
 
 const onPhone = () => window.matchMedia("(pointer: coarse)").matches;
 
-/** Shares a message: a phone's own share sheet, straight into a group chat; elsewhere the clipboard. */
-export function ShareButton({ text }: { text: () => string }) {
+type Props = { text: () => string };
+
+/** Sends a message: a phone's own share sheet, straight into a group chat; elsewhere the clipboard. */
+function Send({ text, as: Button, children }: Props & { as: typeof Go; children: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
@@ -22,18 +24,35 @@ export function ShareButton({ text }: { text: () => string }) {
   };
   return (
     <>
-      <Go onClick={share}>
+      <Button onClick={share}>
         {copied ? (
-          <Check className="size-5" aria-hidden />
+          <>
+            <Check className="size-5" aria-hidden />
+            Copied
+          </>
         ) : (
-          <Share2 className="size-5" aria-hidden />
+          children
         )}
-        {copied ? "Copied" : "Share"}
-      </Go>
+      </Button>
       <output className="sr-only">{copied ? "Copied to the clipboard" : ""}</output>
     </>
   );
 }
+
+export const ShareButton = ({ text }: Props) => (
+  <Send text={text} as={Go}>
+    <Share2 className="size-5" aria-hidden />
+    Share
+  </Send>
+);
+
+/** Hands the day to somebody else, with the score to beat. */
+export const ChallengeButton = ({ text }: Props) => (
+  <Send text={text} as={Quiet}>
+    <Swords className="size-5" aria-hidden />
+    Beat my score
+  </Send>
+);
 
 /** The result as a picture: shared from a phone, saved anywhere else. */
 export function CardButton({ card }: { card: Card }) {

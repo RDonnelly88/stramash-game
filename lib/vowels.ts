@@ -2,7 +2,8 @@ import { fold, slips } from "./names";
 import type { Square } from "./squares";
 
 export const SECONDS = 120;
-const MOST = 60;
+/** As many as anybody could be shown in the time. */
+export const MOST = 60;
 
 /** What was said to each clue, or null for a pass. A wrong answer isn't kept: they can have another go. */
 export type VowelsRecord = { started?: number; said: (string | null)[]; stopped?: boolean };

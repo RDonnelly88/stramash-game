@@ -7,10 +7,12 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { Confetti } from "@/components/confetti";
-import { CardButton, ShareButton } from "@/components/share-buttons";
+import { HeadToHead } from "@/components/head-to-head";
+import { CardButton, ChallengeButton, ShareButton } from "@/components/share-buttons";
 import { StatRow } from "@/components/stat-row";
 import { useCountdown } from "@/hooks/use-countdown";
 import { usePlayDay } from "@/hooks/use-play-day";
+import { shareChallenge } from "@/lib/challenge";
 import { cn } from "@/lib/cn";
 import { lateDays } from "@/lib/late";
 import { POP } from "@/lib/motion";
@@ -63,12 +65,14 @@ export function FullTime({
         {result(score)}
       </motion.p>
       {children}
+      <HeadToHead game={game} score={score} fresh={fresh} />
       <div className="flex flex-wrap items-center gap-1">
         <ShareButton
           text={() =>
             shareGame(game, day, score, emoji(rows), shareLink(window.location.origin, href, day))
           }
         />
+        <ChallengeButton text={() => shareChallenge(game, day, score, window.location.origin)} />
         <CardButton card={{ day, title, result: result(score), rows }} />
       </div>
       <StatRow stats={record} />

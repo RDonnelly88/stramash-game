@@ -20,7 +20,7 @@ const LOW = 20;
 const TICKS = 10;
 
 export function MissingVowels() {
-  return <PlayDay>{(day) => <Loaded day={day} />}</PlayDay>;
+  return <PlayDay game="vowels">{(day) => <Loaded day={day} />}</PlayDay>;
 }
 
 function Loaded({ day }: { day: number }) {

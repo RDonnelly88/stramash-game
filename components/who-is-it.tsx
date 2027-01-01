@@ -20,7 +20,7 @@ import { whoSquares, type Clue, type WhoRecord } from "@/lib/who";
 const FLIP = 0.13;
 
 export function WhoIsIt() {
-  return <PlayDay>{(day) => <Loaded day={day} />}</PlayDay>;
+  return <PlayDay game="who">{(day) => <Loaded day={day} />}</PlayDay>;
 }
 
 function Loaded({ day }: { day: number }) {

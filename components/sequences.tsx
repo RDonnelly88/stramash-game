@@ -22,7 +22,7 @@ const points = (n: number) => `${n} ${n === 1 ? "point" : "points"}`;
 const MORE = ["Next club", "Next club", "Show the player", "Give up"];
 
 export function Sequences() {
-  return <PlayDay>{(day) => <Loaded day={day} />}</PlayDay>;
+  return <PlayDay game="sequences">{(day) => <Loaded day={day} />}</PlayDay>;
 }
 
 function Loaded({ day }: { day: number }) {

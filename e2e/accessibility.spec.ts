@@ -2,7 +2,17 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /** Every page, light and dark, against the accessibility rules a machine can check. */
-const PAGES = ["/", "/grid", "/vowels", "/wall", "/sequences", "/past", "/stats", "/data"];
+const PAGES = [
+  "/",
+  "/grid",
+  "/vowels",
+  "/wall",
+  "/sequences",
+  "/past",
+  "/stats",
+  "/data",
+  "/grid?day=1&beat=5",
+];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(colorScheme, () => {
