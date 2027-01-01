@@ -8,10 +8,10 @@ import { CardSkeleton } from "@/components/card-skeleton";
 import { DayMark } from "@/components/day-mark";
 import { NotLoaded } from "@/components/game-card";
 import { Panel } from "@/components/panel";
-import { useMarked } from "@/hooks/use-marked";
 import { cn } from "@/lib/cn";
 import { lateDays } from "@/lib/late";
 import { dateOfDay } from "@/lib/puzzle";
+import { useMarked } from "@/lib/queries";
 import { GAMES, GAME_KEYS, type GameKey } from "@/lib/records";
 
 /** How many days show at once. */
@@ -26,9 +26,9 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 
 /** Every day before today, newest first, with each game's mark or a way in to play it. */
 export function PastDays() {
-  const { marked, failed } = useMarked();
+  const { data: marked, isError } = useMarked();
   const [shown, setShown] = useState(PAGE);
-  if (failed) return <NotLoaded />;
+  if (isError) return <NotLoaded />;
   if (!marked) return <CardSkeleton />;
   const late = Object.fromEntries(GAME_KEYS.map((k) => [k, lateDays(k)])) as Record<
     GameKey,

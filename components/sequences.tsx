@@ -9,9 +9,10 @@ import { FullTime } from "@/components/full-time";
 import { GameCard, LOST, NotLoaded, Say } from "@/components/game-card";
 import { NameBox } from "@/components/name-box";
 import { PlayDay } from "@/components/play-day";
-import { useDayGame } from "@/hooks/use-day-game";
 import { SCOTTISH } from "@/lib/clubs";
 import { cn } from "@/lib/cn";
+import { TURN } from "@/lib/motion";
+import { useDayGame } from "@/lib/queries";
 import { MAX, QUESTIONS, sequencesSquares, type Question } from "@/lib/sequences";
 import { playEnd, playFlips, playRight, playWin, playWrong } from "@/lib/sound";
 
@@ -25,13 +26,12 @@ export function Sequences() {
 }
 
 function Loaded({ day }: { day: number }) {
-  const { game, failed, send } = useDayGame("sequences", day);
+  const { game, failed, send, sending } = useDayGame("sequences", day);
   // The question just finished, which stays up until they move on
   const [held, setHeld] = useState<number | null>(null);
   const [said, setSaid] = useState("");
   const [moved, setMoved] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   if (failed) return <NotLoaded />;
   if (!game) return <CardSkeleton />;
@@ -73,10 +73,8 @@ function Loaded({ day }: { day: number }) {
   const q = view.questions[at];
 
   const go = async (club: string | null) => {
-    if (busy) return;
-    setBusy(true);
+    if (sending) return;
     const after = await send({ goes: [...record.goes, club] });
-    setBusy(false);
     if (!after) {
       setSaid(LOST);
       return;
@@ -186,7 +184,7 @@ function Clubs({
           key={`${i} ${c.name ?? ""}`}
           initial={turning && c.name ? { rotateX: -90, opacity: 0 } : false}
           animate={{ rotateX: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          transition={TURN}
           className={cn(
             "tile flex items-center justify-between gap-3 px-3.5",
             small ? "min-h-10 py-1.5" : "min-h-14 py-2",

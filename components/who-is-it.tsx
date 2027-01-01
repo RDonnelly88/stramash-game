@@ -9,10 +9,10 @@ import { FullTime } from "@/components/full-time";
 import { GameCard, LOST, NotLoaded, Say } from "@/components/game-card";
 import { NameBox } from "@/components/name-box";
 import { PlayDay } from "@/components/play-day";
-import { useDayGame } from "@/hooks/use-day-game";
-import { useNames } from "@/hooks/use-names";
 import { cn } from "@/lib/cn";
+import { SLIDE, TURN } from "@/lib/motion";
 import { inSquadOn, notInSquadOn } from "@/lib/names";
+import { useDayGame, useNames } from "@/lib/queries";
 import { playEnd, playFlips, playWin } from "@/lib/sound";
 import { whoSquares, type Clue, type WhoRecord } from "@/lib/who";
 
@@ -24,14 +24,13 @@ export function WhoIsIt() {
 }
 
 function Loaded({ day }: { day: number }) {
-  const { game, failed, send } = useDayGame("who", day);
+  const { game, failed, send, sending } = useDayGame("who", day);
   const squads = useNames("now");
   const names = squads.filter(inSquadOn(day));
   const everyone = useNames("all");
   // The guess made on this visit, whose clues turn over; earlier ones are just there
   const [turned, setTurned] = useState<string | null>(null);
   const [ended, setEnded] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState(false);
 
   if (failed) return <NotLoaded />;
@@ -39,9 +38,7 @@ function Loaded({ day }: { day: number }) {
   const { view, record } = game;
 
   const go = async (next: WhoRecord, guess?: string) => {
-    setBusy(true);
     const after = await send(next);
-    setBusy(false);
     setLost(!after);
     if (!after) return;
     if (guess) {
@@ -58,22 +55,16 @@ function Loaded({ day }: { day: number }) {
     <GameCard
       board={
         view.lines.length === 0 ? (
-          <motion.p
+          <p
             aria-hidden
-            animate={{ rotate: [-4, 4, -4] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="display grid min-h-32 place-items-center text-8xl text-white [text-shadow:4px_5px_0_var(--ink)]"
+            className="wobble display grid min-h-32 place-items-center text-8xl text-white [text-shadow:4px_5px_0_var(--ink)]"
           >
             ?
-          </motion.p>
+          </p>
         ) : (
           <ol className="flex flex-col gap-4">
             {view.lines.toReversed().map((line) => (
-              <motion.li
-                layout
-                key={line.id}
-                transition={{ type: "spring", stiffness: 500, damping: 34 }}
-              >
+              <motion.li layout key={line.id} transition={SLIDE}>
                 <p className="display mb-1.5 text-xl">{line.id}</p>
                 <Clues clues={line.clues} turning={line.id === turned} />
               </motion.li>
@@ -109,11 +100,11 @@ function Loaded({ day }: { day: number }) {
             label="Name a player"
             placeholder="Name a player"
             // Left on while a guess is marked, so a phone's keyboard stays up between guesses
-            onPick={(id) => !busy && go({ guesses: [...record.guesses, id] }, id)}
+            onPick={(id) => !sending && go({ guesses: [...record.guesses, id] }, id)}
           />
           <div className="flex items-center justify-between gap-3">
             <Say>{lost ? LOST : `${view.left} ${view.left === 1 ? "guess" : "guesses"} left`}</Say>
-            <Quiet disabled={busy} onClick={() => go({ ...record, ended: true })}>
+            <Quiet disabled={sending} onClick={() => go({ ...record, ended: true })}>
               Give up
             </Quiet>
           </div>
@@ -134,7 +125,7 @@ function Clues({ clues, turning }: { clues: Clue[]; turning: boolean }) {
           key={c.label}
           initial={turning ? { rotateX: -100, opacity: 0 } : false}
           animate={{ rotateX: 0, opacity: 1 }}
-          transition={{ delay: i * FLIP, type: "spring", stiffness: 260, damping: 16 }}
+          transition={{ delay: i * FLIP, ...TURN }}
           className={cn(
             "tile display grid min-h-[54px] content-center px-px py-1 text-center text-[clamp(13px,3.6vw,18px)] break-words",
             FACE[c.state],

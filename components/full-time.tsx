@@ -12,6 +12,7 @@ import { useCountdown } from "@/hooks/use-countdown";
 import { usePlayDay } from "@/hooks/use-play-day";
 import { cn } from "@/lib/cn";
 import { lateDays } from "@/lib/late";
+import { POP } from "@/lib/motion";
 import { dayNumber, londonDate } from "@/lib/puzzle";
 import { GAMES, GAME_KEYS, byDay, shareGame, shareLink, stats, type GameKey } from "@/lib/records";
 import { emoji, type Square } from "@/lib/squares";
@@ -52,7 +53,7 @@ export function FullTime({
         aria-live="polite"
         initial={fresh ? { scale: 1.5, rotate: -8, opacity: 0 } : false}
         animate={{ scale: 1, rotate: -2, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 420, damping: 17 }}
+        transition={POP}
         className={cn(
           "display self-start rounded-2xl border-3 border-ink px-5 pt-2.5 pb-3 text-5xl text-ink shadow-[4px_5px_0_var(--ink)]",
           perfect ? "bg-lime" : "bg-pink",

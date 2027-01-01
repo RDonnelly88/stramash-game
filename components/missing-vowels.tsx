@@ -10,8 +10,9 @@ import { FullTime } from "@/components/full-time";
 import { GameCard, LOST, NotLoaded, Say } from "@/components/game-card";
 import { PlayDay } from "@/components/play-day";
 import { useClock } from "@/hooks/use-clock";
-import { useDayGame } from "@/hooks/use-day-game";
 import { cn } from "@/lib/cn";
+import { POP, SETTLE } from "@/lib/motion";
+import { useDayGame } from "@/lib/queries";
 import { playEnd, playPick, playRight, playTick, playWin, playWrong } from "@/lib/sound";
 import { SECONDS, vowelsSquares, type VowelsRecord, type VowelsView } from "@/lib/vowels";
 
@@ -96,9 +97,7 @@ function Vowels({
                 animate={{ x: 0, opacity: 1 }}
                 transition={{
                   delay: Math.min(i, 12) * 0.05,
-                  type: "spring",
-                  stiffness: 380,
-                  damping: 26,
+                  ...SETTLE,
                 }}
                 className={cn(
                   "tile grid grid-cols-[1fr_1.15fr] items-center gap-2.5 px-3 py-2 leading-tight font-semibold shadow-none",
@@ -215,9 +214,7 @@ function Letters({ text }: { text: string }) {
               animate={{ y: 0, opacity: 1 }}
               transition={{
                 delay: (blocks.slice(0, b).join("").length + i) * 0.02,
-                type: "spring",
-                stiffness: 520,
-                damping: 22,
+                ...POP,
               }}
             >
               {letter}
