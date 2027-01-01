@@ -107,8 +107,8 @@ export function NameBox({
             onClick={() => pick(p)}
             className={cn("cursor-pointer rounded-lg px-3 py-2.5 font-semibold hover:bg-soft", i === at && "bg-soft")}
           >
-            {p.n}
-            {p.h && <small className="ml-1.5 font-normal text-muted">{p.h}</small>}
+            {p.n}{" "}
+            {p.h && <small className="ml-0.5 font-normal text-muted">{p.h}</small>}
           </li>
         ))}
       </ul>
