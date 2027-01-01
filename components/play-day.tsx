@@ -1,12 +1,14 @@
 "use client";
 
-import { History } from "lucide-react";
+import { History, Swords } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Fragment, Suspense, type ReactNode } from "react";
 
 import { CardSkeleton } from "@/components/card-skeleton";
+import { useChallenge } from "@/hooks/use-challenge";
 import { usePlayDay } from "@/hooks/use-play-day";
 import { dateOfDay } from "@/lib/puzzle";
+import { GAMES, type GameKey } from "@/lib/records";
 
 const longDate = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -16,28 +18,53 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 });
 const dateOf = (day: number) => longDate.format(new Date(`${dateOfDay(day)}T00:00:00Z`));
 
+type Props = { game: GameKey; children: (day: number) => ReactNode };
+
 /**
  * The day a game is played on, for every game alike: today, or an earlier day
- * from Past days with a note that it's a catch-up. `children` renders the game
+ * from Past days or a challenge, with a note that it's a catch-up. `children` renders the game
  * for the day; it's keyed by the day, so a new one starts the game afresh.
  */
-export function PlayDay({ children }: { children: (day: number) => ReactNode }) {
+export function PlayDay({ game, children }: Props) {
   return (
     <Suspense fallback={<CardSkeleton />}>
-      <Picked>{children}</Picked>
+      <Picked game={game}>{children}</Picked>
     </Suspense>
   );
 }
 
-function Picked({ children }: { children: (day: number) => ReactNode }) {
+function Picked({ game, children }: Props) {
   const { day, late } = usePlayDay();
+  const challenge = useChallenge(game);
   if (day === null) return <CardSkeleton />;
   if (day < 1) return <p className="font-semibold">Kick-off is {dateOf(1)}.</p>;
   return (
     <>
+      {challenge && <ToBeat game={game} score={challenge.score} />}
       {late && <CatchUp day={day} />}
       <Fragment key={day}>{children(day)}</Fragment>
     </>
+  );
+}
+
+function ToBeat({ game, score }: { game: GameKey; score: number | null }) {
+  return (
+    <aside
+      aria-label="Challenge"
+      className="mb-3 flex items-center gap-3 rounded-2xl border-3 border-ink bg-lime px-4 py-2.5 text-ink"
+    >
+      <Swords className="size-6 shrink-0" aria-hidden />
+      <p className="font-semibold">
+        {score === null ? (
+          "It beat them. Can you get it?"
+        ) : (
+          <>
+            <span className="display text-xl">{GAMES[game].result(score)}</span> to beat. Think you
+            can?
+          </>
+        )}
+      </p>
+    </aside>
   );
 }
 

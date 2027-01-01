@@ -17,7 +17,7 @@ import { useDayGame, useNames } from "@/lib/queries";
 import { playEnd, playRight, playWin, playWrong } from "@/lib/sound";
 
 export function TheGrid() {
-  return <PlayDay>{(day) => <Loaded day={day} />}</PlayDay>;
+  return <PlayDay game="grid">{(day) => <Loaded day={day} />}</PlayDay>;
 }
 
 const firstEmpty = (view: GridView) => view.squares.findIndex((s) => !s.player);

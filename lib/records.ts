@@ -7,6 +7,7 @@ import type { Route } from "next";
  */
 import { SQUARES } from "./grid";
 import { MAX as SEQUENCES_MAX } from "./sequences";
+import { MOST as VOWELS_MAX } from "./vowels";
 import { MAX as WALL_MAX } from "./wall";
 import { GUESSES } from "./who";
 
@@ -22,6 +23,8 @@ type Game = {
   /** What it's called where there's little room */
   short: string;
   href: Route;
+  /** What a day can score, and whether fewer is better, as it is for guesses */
+  scores: { least: number; most: number; fewer?: true };
   /** The two numbers of its own that a game shows, beside days played and the streak */
   own: (scores: number[]) => [Stat, Stat];
   mark: (score: number | null) => { text: string; tone: Tone };
@@ -43,6 +46,7 @@ export const GAMES: Record<GameKey, Game> = {
     title: "Who is it?",
     short: "Who?",
     href: "/",
+    scores: { least: 1, most: GUESSES, fewer: true },
     own: (scores) => [
       { label: "Found", value: scores.length },
       { label: "Average", value: mean(scores) },
@@ -55,6 +59,7 @@ export const GAMES: Record<GameKey, Game> = {
     title: "The grid",
     short: "Grid",
     href: "/grid",
+    scores: { least: 0, most: SQUARES },
     own: (scores) => [
       { label: "Perfect", value: scores.filter((s) => s === SQUARES).length },
       { label: "Average", value: mean(scores) },
@@ -66,6 +71,7 @@ export const GAMES: Record<GameKey, Game> = {
     title: "Sequences",
     short: "Sequences",
     href: "/sequences",
+    scores: { least: 0, most: SEQUENCES_MAX },
     own: (scores) => [
       { label: "Best", value: best(scores) },
       { label: "Average", value: mean(scores) },
@@ -77,6 +83,7 @@ export const GAMES: Record<GameKey, Game> = {
     title: "The wall",
     short: "Wall",
     href: "/wall",
+    scores: { least: 0, most: WALL_MAX },
     own: (scores) => [
       { label: "Best", value: best(scores) },
       { label: "Average", value: mean(scores) },
@@ -88,6 +95,7 @@ export const GAMES: Record<GameKey, Game> = {
     title: "Missing vowels",
     short: "Vowels",
     href: "/vowels",
+    scores: { least: 0, most: VOWELS_MAX },
     own: (scores) => [
       { label: "Best", value: best(scores) },
       { label: "Average", value: mean(scores) },
