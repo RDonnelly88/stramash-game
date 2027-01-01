@@ -35,8 +35,9 @@ test("nothing the pages load gives today away", async ({ page }) => {
   for (const q of sequencesOn(today())) expect(sent).not.toContain(q.p);
   for (const g of wallOn(today())) expect(sent).not.toContain(g.t);
   // Club names are all over the site, so on a day the wall is made of them there's nothing to look for
-  if (!wallOn(today()).some((g) => g.t.startsWith("Clubs")))
+  if (!wallOn(today()).some((g) => g.t.startsWith("Clubs"))) {
     for (const t of tilesOn(today())) expect(sent).not.toContain(t.name);
+  }
 });
 
 test("no game is served before its day", async ({ request }) => {

@@ -38,8 +38,9 @@ export function readSequences(value: unknown): SequencesRecord | null {
     !Array.isArray(goes) ||
     goes.length > QUESTIONS * POINTS.length ||
     !goes.every((g) => g === null || (typeof g === "string" && g.length <= 40))
-  )
+  ) {
     return null;
+  }
   return { goes };
 }
 

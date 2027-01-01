@@ -57,8 +57,9 @@ describe("playing a game", () => {
     expect((await ask("toString", { day: 5, record: {} })).status).toBe(404);
     expect((await ask("who", "not json")).status).toBe(400);
     expect((await ask("who", [])).status).toBe(400);
-    for (const game of GAME_KEYS)
+    for (const game of GAME_KEYS) {
       expect((await ask(game, { day: 5, record: "x" })).status, game).toBe(400);
+    }
   });
 });
 

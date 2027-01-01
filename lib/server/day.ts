@@ -29,7 +29,7 @@ export function pastDays<T>(
   const keys = Object.keys(past)
     .map(Number)
     .filter((d) => Number.isInteger(d) && d >= 1 && d <= now)
-    .sort((a, b) => b - a)
+    .toSorted((a, b) => b - a)
     .slice(0, PAST_DAYS);
   for (const day of keys) {
     const record = read((past as Record<string, unknown>)[day]);

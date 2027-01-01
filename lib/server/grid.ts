@@ -39,7 +39,7 @@ export const fits = (day: number, square: number) => {
 
 export function gridView(day: number, record: GridRecord): GridView | null {
   const { rows, cols } = gridOn(day);
-  const placed: (Player | null)[] = Array(SQUARES).fill(null);
+  const placed: (Player | null)[] = new Array(SQUARES).fill(null);
   let left = SHOTS;
   let last: GridView["last"];
   let refused = false;

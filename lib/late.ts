@@ -17,8 +17,9 @@ export function readLate(raw: string | null): Late {
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
     const late: Late = {};
     for (const [game, days] of Object.entries(value)) {
-      if (Array.isArray(days))
+      if (Array.isArray(days)) {
         late[game as GameKey] = days.filter((d): d is number => Number.isInteger(d) && d >= 1);
+      }
     }
     return late;
   } catch {

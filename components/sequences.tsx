@@ -37,7 +37,7 @@ function Loaded({ day }: { day: number }) {
   if (!game) return <CardSkeleton />;
   const { view, record } = game;
 
-  if (view.over)
+  if (view.over) {
     return (
       <GameCard
         board={
@@ -67,6 +67,7 @@ function Loaded({ day }: { day: number }) {
         />
       </GameCard>
     );
+  }
 
   const at = held ?? view.questions.length - 1;
   const q = view.questions[at];
@@ -82,10 +83,12 @@ function Loaded({ day }: { day: number }) {
     }
     setMoved(true);
     const now = after.questions[at];
-    if (now.state !== "open") {
+    if (now.state === "open") {
+      setSaid(club ? `Not ${club}.` : "");
+    } else {
       setHeld(at);
       setSaid(now.state === "right" ? `In. ${points(now.points)}.` : "Missed.");
-    } else setSaid(club ? `Not ${club}.` : "");
+    }
     if (after.over) {
       setEnded(true);
       if (after.score === MAX) playWin();

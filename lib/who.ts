@@ -31,8 +31,9 @@ export function readWho(value: unknown): WhoRecord | null {
     !Array.isArray(guesses) ||
     guesses.length > GUESSES ||
     !guesses.every((g) => typeof g === "string" && g.length <= 80)
-  )
+  ) {
     return null;
+  }
   return { guesses, ...(ended === true && { ended }) };
 }
 

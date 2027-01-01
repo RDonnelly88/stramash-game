@@ -14,7 +14,7 @@ export function useMarked() {
   useEffect(() => {
     let live = true;
     const past = Object.fromEntries(GAME_KEYS.map((k) => [k, STORES[k].stored()]));
-    post<Marked>("/api/stats", { past }).then((m) => {
+    void post<Marked>("/api/stats", { past }).then((m) => {
       if (!live) return;
       if (m) setMarked(m);
       else setFailed(true);

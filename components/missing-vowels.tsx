@@ -84,7 +84,7 @@ function Vowels({
     else playPick(true);
   };
 
-  if (phase === "end")
+  if (phase === "end") {
     return (
       <GameCard
         board={
@@ -127,6 +127,7 @@ function Vowels({
         />
       </GameCard>
     );
+  }
 
   return (
     <GameCard
@@ -201,18 +202,23 @@ function Vowels({
 
 /** The consonants, dropping in one at a time. Each block of them stays in one piece at the end of a line. */
 function Letters({ text }: { text: string }) {
-  let at = 0;
+  const blocks = text.split(" ");
   return (
     <p className="display my-3 flex min-h-[2.3em] flex-wrap items-center justify-center gap-x-[0.32em] text-[clamp(34px,10.5vw,56px)] leading-[1.15] tracking-[0.03em]">
       <span className="sr-only">{text}</span>
-      {text.split(" ").map((block, b) => (
+      {blocks.map((block, b) => (
         <span key={b} aria-hidden className="inline-flex">
           {block.split("").map((letter, i) => (
             <motion.span
               key={i}
               initial={{ y: -18, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: at++ * 0.02, type: "spring", stiffness: 520, damping: 22 }}
+              transition={{
+                delay: (blocks.slice(0, b).join("").length + i) * 0.02,
+                type: "spring",
+                stiffness: 520,
+                damping: 22,
+              }}
             >
               {letter}
             </motion.span>

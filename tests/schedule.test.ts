@@ -16,8 +16,9 @@ const YEAR = Array.from({ length: 365 }, (_, i) => i + 1);
 
 describe("the year of puzzles", () => {
   it("has a puzzle for every game every day", () => {
-    for (const list of [SCHEDULE.who, SCHEDULE.grid, SCHEDULE.vowels, SCHEDULE.sequences, walls])
+    for (const list of [SCHEDULE.who, SCHEDULE.grid, SCHEDULE.vowels, SCHEDULE.sequences, walls]) {
       expect(list).toHaveLength(365);
+    }
   });
 
   it("asks for players in the squads on the day, and nobody twice in three months", () => {
@@ -48,8 +49,9 @@ describe("the year of puzzles", () => {
       for (const { t, m } of wall) {
         for (const name of m) {
           // The first week was dealt before names were rested
-          if (day >= 7)
+          if (day >= 7) {
             expect(day - (seen.get(name) ?? -99), `${name}, day ${day + 1}`).toBeGreaterThan(5);
+          }
           seen.set(name, day);
         }
         const four = [t, ...m.toSorted()].join();
@@ -63,8 +65,9 @@ describe("the year of puzzles", () => {
     for (const wall of walls) {
       expect(wall).toHaveLength(4);
       expect(new Set(wall.flatMap((g) => g.m)).size).toBe(16);
-      for (const g of wall)
+      for (const g of wall) {
         if (g.h) g.m.forEach((name, i) => expect(fold(name)).toContain(g.h![i]));
+      }
     }
     expect(new Set(walls.map((w) => JSON.stringify(w.flatMap((g) => g.m).toSorted()))).size).toBe(
       walls.length,
@@ -100,8 +103,9 @@ describe("the year of puzzles", () => {
           SCOTTISH.some((s) => s.n === clubs[3]),
           clubs[3],
         ).toBe(true);
-        for (let i = 1; i < 4; i++)
+        for (let i = 1; i < 4; i++) {
           expect(Number(c[i][1]), p).toBeGreaterThanOrEqual(Number(c[i - 1][1]));
+        }
         const seen = clubs.slice(0, 3).join();
         expect(next.get(seen) ?? clubs[3], seen).toBe(clubs[3]);
         next.set(seen, clubs[3]);
@@ -139,13 +143,16 @@ describe("the names sent to the browser", () => {
     const all = list("all");
     expect(new Set(all.map(idOf)).size).toBe(all.length);
     expect(new Set(all.map(idOf))).toEqual(new Set(players.map((p) => p.id)));
-    for (const day of YEAR)
+    for (const day of YEAR) {
       expect(new Set(list("now").filter(inSquadOn(day)).map(idOf))).toEqual(
         new Set(squadOn(day).map((p) => p.id)),
       );
-    for (const p of all)
+    }
+    for (const p of all) {
       expect(Object.keys(p).every((k) => ["n", "h", "k"].includes(k))).toBe(true);
-    for (const p of list("now"))
+    }
+    for (const p of list("now")) {
       expect(Object.keys(p).every((k) => ["n", "k", "f", "u"].includes(k))).toBe(true);
+    }
   });
 });

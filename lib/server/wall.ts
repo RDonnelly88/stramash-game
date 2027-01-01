@@ -15,8 +15,9 @@ export function wallView(day: number, record: WallRecord): WallView | null {
   const groups = wallOn(day);
   const tiles = tilesOn(day);
   const clubs = groups.some((g) => g.t.startsWith("Clubs"));
-  if (record.started === undefined)
+  if (record.started === undefined) {
     return { day, phase: "ready", tiles: [], clubs, groups: [], found: 0, lives: LIVES, score: 0 };
+  }
 
   const found: number[] = [];
   let lives = LIVES;
@@ -27,14 +28,16 @@ export function wallView(day: number, record: WallRecord): WallView | null {
       found.length === groups.length ||
       lives === 0 ||
       four.some((t) => found.includes(tiles[t].group))
-    )
+    ) {
       return null;
+    }
     last = Math.max(...groups.map((_, g) => four.filter((t) => tiles[t].group === g).length));
     if (last === 4) {
       found.push(tiles[four[0]].group);
       // Three in leaves the fourth with nothing else it could be
-      if (found.length === groups.length - 1)
+      if (found.length === groups.length - 1) {
         found.push(groups.findIndex((_, g) => !found.includes(g)));
+      }
     } else if (found.length > 1) lives--;
   }
 

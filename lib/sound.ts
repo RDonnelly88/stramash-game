@@ -8,7 +8,7 @@ let context: AudioContext | null = null;
 
 function audio() {
   if (typeof window === "undefined" || typeof AudioContext === "undefined") return null;
-  if (document.documentElement.getAttribute("data-sound") === "off") return null;
+  if (document.documentElement.dataset.sound === "off") return null;
   context ??= new AudioContext();
   // Browsers start it suspended until the page has been interacted with
   if (context.state === "suspended") void context.resume();

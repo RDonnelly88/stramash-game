@@ -116,8 +116,9 @@ function Wall({
     if (after.last === 4) (after.found === GROUPS.length ? playWin : playRight)();
     else {
       (after.phase === "play" ? playWrong : playEnd)();
-      if (!reduce && board.current)
+      if (!reduce && board.current) {
         animate(board.current, { x: [0, -8, 8, -6, 6, 0] }, { duration: 0.36 });
+      }
     }
   };
 
@@ -389,7 +390,7 @@ function Answer({
   );
 }
 
-const PLAIN = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+const PLAIN = (text: string) => text.normalize("NFKD").replaceAll(/\p{M}/gu, "").toLowerCase();
 
 function Marked({ name, part }: { name: string; part?: string }) {
   const at = part ? PLAIN(name).lastIndexOf(part) : -1;
