@@ -1,6 +1,7 @@
 # Takes transfers into Who is it? from Wikipedia, twice a week. Changes hold from the next day, so
-# the day being played stays as it is. The push to main puts it live, so everything's checked first;
-# a run that fails changes nothing.
+# the day being played stays as it is. They go in a pull request, which is merged and put live
+# once CI passes on it. A run that fails changes nothing. PR_TOKEN is a token of the owner's, so the
+# pull request and the commit are theirs.
 name: Squads
 
 on:
@@ -12,16 +13,20 @@ concurrency:
   group: squads
 
 permissions:
-  contents: write
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          token: ${{ secrets.PR_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -36,14 +41,26 @@ jobs:
         run: npm run check && python3 -m unittest discover pipeline
       - name: Build
         run: npm run build
-      - name: Commit what changed
+      - name: Merge what changed, once it passes
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN }}
+          READ: ${{ github.token }} # Only reads how the tests got on
         run: |
           git config user.name RDonnelly88
           git config user.email 22080740+RDonnelly88@users.noreply.github.com
           if git diff --quiet data/game public/names; then
             echo "The squads haven't changed."
           else
+            git switch -c "update-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             git add data/game public/names
             git commit -m "Take the squads as of $(date -u +%F)"
-            git push
+            git push -u origin HEAD
+            gh pr create --base main --fill-first --body "Transfers from Wikipedia since the last update."
+            # CI takes a moment to start. Nothing's merged unless all of it passes.
+            for wait in 10 20 30 30 30; do
+              sleep "$wait"
+              [ "$(GH_TOKEN=$READ gh pr view --json statusCheckRollup --jq '.statusCheckRollup | length')" -gt 0 ] && break
+            done
+            GH_TOKEN=$READ gh pr checks --watch --fail-fast
+            gh pr merge --squash --delete-branch --body ""
           fi
