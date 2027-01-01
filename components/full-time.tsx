@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import type { Route } from "next";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -73,7 +74,7 @@ export function FullTime({
       <StatRow stats={record} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link
-          href={`${next.href}${query}`}
+          href={`${next.href}${query}` as Route}
           className="display group inline-flex min-h-11 items-center gap-1.5 text-[19px]"
         >
           {next.title}{" "}

@@ -184,7 +184,7 @@ function Board({
                 // A shot at the square mounts it again, so the drop or the shake plays from the start
                 key={mine ? `${i}:${shot.go}` : i}
                 type="button"
-                aria-label={`${row} and ${col}${name ? `, ${name}` : ""}`}
+                aria-label={`${row} and ${col}, ${name || `${fit} fit`}`}
                 aria-pressed={i === at}
                 disabled={!!name || view.over}
                 onClick={() => onPick(i)}

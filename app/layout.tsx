@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PREPAINT } from "@/lib/preferences";
+import { SITE } from "@/lib/site";
 
 import "./globals.css";
 
@@ -16,11 +17,8 @@ const display = Lilita_One({
 });
 const sans = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans-face" });
 
-// Shared links need absolute addresses for their images
-const origin = process.env.VERCEL ? "https://playstramash.vercel.app" : "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(origin),
+  metadataBase: new URL(SITE),
   title: { default: "Stramash", template: "%s · Stramash" },
   description: "Daily Scottish football games.",
   openGraph: { siteName: "Stramash", type: "website" },

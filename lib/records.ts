@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 /**
  * Each game's record as numbers: what's under a finished day, and what My
  * stats shows for all of them. A record is the server's marking of the days a
@@ -19,7 +21,7 @@ type Game = {
   title: string;
   /** What it's called where there's little room */
   short: string;
-  href: string;
+  href: Route;
   /** The two numbers of its own that a game shows, beside days played and the streak */
   own: (scores: number[]) => [Stat, Stat];
   mark: (score: number | null) => { text: string; tone: Tone };
@@ -123,7 +125,7 @@ export function stats(
 }
 
 /** Where a shared result points. The day is there because chat apps keep the preview of an address they've seen: it plays today's game whenever it's opened. */
-export const shareLink = (origin: string, href: string, day: number) => `${origin}${href}?s=${day}`;
+export const shareLink = (origin: string, href: Route, day: number) => `${origin}${href}?s=${day}`;
 
 /** One game's day as a message: what it was, how it went, and where to play it. */
 export const shareGame = (
