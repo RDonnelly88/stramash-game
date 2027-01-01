@@ -17,6 +17,7 @@ The [README](README.md) says what it is, how to run it, and how the data's made 
 - **A day that's been played never changes.** `npm run schedule` deals only the days still to come. Run it after anything that changes a draw.
 - **The browser keeps what somebody did each day**, and stats and streaks are worked out from that. Don't rename a key it's kept under.
 - **Transfers arrive by themselves** on Mondays and Fridays (`.github/workflows/squads.yml`). That job merges its own pull request once `ci.yml` passes, so what `ci.yml` checks is all that stands in front of the live site.
+- **`vercel.json` names every build step.** The Vercel project was set up for a site with nothing to build, so without them it puts an empty site live and calls it a success.
 - **Be polite to Wikipedia.** `pipeline/wp.py` asks for one thing at a time and waits when told to.
 - **The Wikipedia credit in the footer stays.** The licence asks for it.
 
