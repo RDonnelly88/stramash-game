@@ -1,6 +1,6 @@
 # Takes transfers into Who is it? from Wikipedia, twice a week. Changes hold from the next day, so
-# the day being played stays as it is. The push to main puts it live, so everything's checked first;
-# a run that fails changes nothing.
+# the day being played stays as it is. They're merged through a pull request once CI passes on
+# them, which puts them live. A run that fails changes nothing.
 name: Squads
 
 on:
@@ -12,11 +12,16 @@ concurrency:
   group: squads
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      title: ${{ steps.commit.outputs.title }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +41,8 @@ jobs:
         run: npm run check && python3 -m unittest discover pipeline
       - name: Build
         run: npm run build
-      - name: Commit what changed
+      - name: Put it on a branch
+        id: commit
         run: |
           git config user.name RDonnelly88
           git config user.email 22080740+RDonnelly88@users.noreply.github.com
@@ -45,5 +51,43 @@ jobs:
           else
             git add data/game public/names
             git commit -m "Take the squads as of $(date -u +%F)"
-            git push
+            git push --force origin HEAD:refs/heads/squad-update
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "title=$(git log -1 --format=%s)" >> "$GITHUB_OUTPUT"
           fi
+
+  # GitHub doesn't start CI for a pull request that a workflow opens, so it's run here first
+  test:
+    needs: refresh
+    if: needs.refresh.outputs.sha
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}
+
+  merge:
+    needs: [refresh, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Open the pull request and squash it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: squad-update
+          SHA: ${{ needs.refresh.outputs.sha }}
+          TITLE: ${{ needs.refresh.outputs.title }}
+        run: |
+          # One can be open already if an earlier run stopped here
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "Transfers from Wikipedia since the last update."
+            number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          fi
+          # GitHub can take a few seconds to work out that it can be merged
+          for wait in 5 10 20 40; do
+            sleep "$wait"
+            gh pr merge "$number" --squash --delete-branch --match-head-commit "$SHA" && exit 0
+          done
+          exit 1
