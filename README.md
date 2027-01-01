@@ -81,7 +81,8 @@ days, and no link has the same four twice.
 The squads keep themselves up to date. Every Monday and Friday
 `.github/workflows/squads.yml` runs `pipeline/refresh_squads.py`, which takes any moves
 from Wikipedia from the next day on, deals again the days whose answer has left, and
-puts it live if every check passes. A club whose list looks wrong keeps the one it had.
+merges it through a pull request if every check passes. It needs "Allow GitHub Actions to
+create and approve pull requests" ticked in the repository's Actions settings. A club whose list looks wrong keeps the one it had.
 Someone whose birthday isn't on Wikipedia can be guessed, with "?" for his age, but is
 never the answer. Add `--dry-run` to see what would change. The clubs in it need changing each summer.
 
