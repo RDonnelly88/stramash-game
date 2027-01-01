@@ -5,16 +5,25 @@ const DAY_MS = 86_400_000;
 
 /** Today's date in Scotland. The puzzle turns over at midnight there, wherever the player is. */
 export function londonDate(now: Date) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
 }
 
 /** Which puzzle a date gets: 1 on launch day, counting up a day at a time. */
 export function dayNumber(date: string) {
-  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${LAUNCH}T00:00:00Z`)) / DAY_MS) + 1;
+  return (
+    Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${LAUNCH}T00:00:00Z`)) / DAY_MS) + 1
+  );
 }
 
 export function dateOfDay(day: number) {
-  return new Date(Date.parse(`${LAUNCH}T00:00:00Z`) + (day - 1) * DAY_MS).toISOString().slice(0, 10);
+  return new Date(Date.parse(`${LAUNCH}T00:00:00Z`) + (day - 1) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
 }
 
 /** How long until the next puzzle, as "5h 12m". */
@@ -47,7 +56,9 @@ export function hash(text: string) {
  */
 export function* rounds(keys: string[], salt: string) {
   for (let round = 0; ; round++) {
-    yield* keys.toSorted((a, b) => hash(`${salt}:${round}:${a}`) - hash(`${salt}:${round}:${b}`) || a.localeCompare(b));
+    yield* keys.toSorted(
+      (a, b) => hash(`${salt}:${round}:${a}`) - hash(`${salt}:${round}:${b}`) || a.localeCompare(b),
+    );
   }
 }
 

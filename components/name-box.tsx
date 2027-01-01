@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type Ref } from "react";
+
 import { cn } from "@/lib/cn";
 import { idOf, suggest, type Named } from "@/lib/names";
 
@@ -92,7 +93,10 @@ export function NameBox({
         id={`${id}-list`}
         role="listbox"
         aria-label={list}
-        className={cn("absolute inset-x-0 top-[58px] z-10 max-h-72 overflow-auto rounded-xl border-2 border-edge bg-card p-1 shadow-[0_4px_0_var(--line)]", hits.length === 0 && "hidden")}
+        className={cn(
+          "absolute inset-x-0 top-[58px] z-10 max-h-72 overflow-auto rounded-xl border-2 border-edge bg-card p-1 shadow-[0_4px_0_var(--line)]",
+          hits.length === 0 && "hidden",
+        )}
       >
         {hits.map((p, i) => (
           // Keyboard use goes through the input, which says which option is current
@@ -105,14 +109,22 @@ export function NameBox({
             // Before the input's blur closes the list
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => pick(p)}
-            className={cn("cursor-pointer rounded-lg px-3 py-2.5 font-semibold hover:bg-soft", i === at && "bg-soft")}
+            className={cn(
+              "cursor-pointer rounded-lg px-3 py-2.5 font-semibold hover:bg-soft",
+              i === at && "bg-soft",
+            )}
           >
-            {p.n}{" "}
-            {p.h && <small className="ml-0.5 font-normal text-muted">{p.h}</small>}
+            {p.n} {p.h && <small className="ml-0.5 font-normal text-muted">{p.h}</small>}
           </li>
         ))}
       </ul>
-      <div role="status" className={cn("absolute inset-x-0 top-[58px] z-10 rounded-xl border-2 border-edge bg-card px-4 py-2.5 shadow-[0_4px_0_var(--line)]", out.length === 0 && "hidden")}>
+      <div
+        role="status"
+        className={cn(
+          "absolute inset-x-0 top-[58px] z-10 rounded-xl border-2 border-edge bg-card px-4 py-2.5 shadow-[0_4px_0_var(--line)]",
+          out.length === 0 && "hidden",
+        )}
+      >
         {out.length > 0 && (
           <>
             <p className="font-semibold text-muted">{out.map((p) => p.n).join(", ")}</p>

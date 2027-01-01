@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
+
 import { CardSkeleton } from "@/components/card-skeleton";
 import { DayMark } from "@/components/day-mark";
 import { NotLoaded } from "@/components/game-card";
@@ -25,7 +26,9 @@ export function MyStats() {
   if (failed) return <NotLoaded />;
   if (!marked) return <CardSkeleton />;
   const { day, games } = marked;
-  const today = Object.fromEntries(GAME_KEYS.filter((k) => String(day) in games[k]).map((k) => [k, games[k][day]]));
+  const today = Object.fromEntries(
+    GAME_KEYS.filter((k) => String(day) in games[k]).map((k) => [k, games[k][day]]),
+  );
   const done = Object.keys(today).length;
   return (
     <div className="flex flex-col gap-6">
@@ -34,18 +37,31 @@ export function MyStats() {
           <p className="display text-2xl">
             {done} of {GAME_KEYS.length} today
           </p>
-          <ShareButton text={() => shareDay(day, today, shareLink(window.location.origin, "/", day))} />
+          <ShareButton
+            text={() => shareDay(day, today, shareLink(window.location.origin, "/", day))}
+          />
         </div>
       )}
       {GAME_KEYS.map((k) => (
         <GameStats key={k} game={k} history={games[k]} today={day} />
       ))}
-      <p className="text-sm font-medium">Kept in this browser only. Faint days were caught up on, so they don&rsquo;t count towards a streak.</p>
+      <p className="text-sm font-medium">
+        Kept in this browser only. Faint days were caught up on, so they don&rsquo;t count towards a
+        streak.
+      </p>
     </div>
   );
 }
 
-function GameStats({ game, history, today }: { game: GameKey; history: Record<string, number | null>; today: number }) {
+function GameStats({
+  game,
+  history,
+  today,
+}: {
+  game: GameKey;
+  history: Record<string, number | null>;
+  today: number;
+}) {
   const { title, href } = GAMES[game];
   // Read once: the record is as this page found it
   const [late] = useState(() => lateDays(game));
@@ -55,7 +71,11 @@ function GameStats({ game, history, today }: { game: GameKey; history: Record<st
       title={title}
       aside={
         !(String(today) in history) && (
-          <Link href={href} aria-label={`Play ${title}`} className="display grid min-h-11 place-items-center rounded-full border-2 border-ink bg-lime px-4 text-lg text-ink">
+          <Link
+            href={href}
+            aria-label={`Play ${title}`}
+            className="display grid min-h-11 place-items-center rounded-full border-2 border-ink bg-lime px-4 text-lg text-ink"
+          >
             Play
           </Link>
         )

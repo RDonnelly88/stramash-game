@@ -13,7 +13,12 @@ export type VowelsClue = { a: string; c: string; n?: string };
 export type Theme = { t: string; surname?: boolean; q: VowelsClue[] };
 /** Four clubs in a row from one player's career, each with the years they were there: null while they still are. */
 export type Career = { p: string; c: [club: string, from: number, to: number | null][] };
-export type Schedule = { who: string[]; grid: { rows: number[]; cols: number[] }[]; vowels: Theme[][]; sequences: Career[][] };
+export type Schedule = {
+  who: string[];
+  grid: { rows: number[]; cols: number[] }[];
+  vowels: Theme[][];
+  sequences: Career[][];
+};
 
 const days = SCHEDULE as unknown as Schedule;
 const on = <T>(list: T[], day: number) => list[(day - 1) % list.length];

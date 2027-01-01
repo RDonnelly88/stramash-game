@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { motion } from "motion/react";
+import { useRef, useState } from "react";
+
 import { Go, Quiet } from "@/components/button";
 import { CardSkeleton } from "@/components/card-skeleton";
 import { Clock } from "@/components/clock";
@@ -28,9 +29,18 @@ function Loaded({ day }: { day: number }) {
   return <Vowels view={game.view} record={game.record} send={send} />;
 }
 
-const inFull = ({ answer, note }: { answer: string; note?: string }) => (note ? `${answer} (${note})` : answer);
+const inFull = ({ answer, note }: { answer: string; note?: string }) =>
+  note ? `${answer} (${note})` : answer;
 
-function Vowels({ view, record, send }: { view: VowelsView; record: VowelsRecord; send: (record: VowelsRecord) => Promise<VowelsView | null> }) {
+function Vowels({
+  view,
+  record,
+  send,
+}: {
+  view: VowelsView;
+  record: VowelsRecord;
+  send: (record: VowelsRecord) => Promise<VowelsView | null>;
+}) {
   const [text, setText] = useState("");
   const [said, setSaid] = useState("");
   const [ended, setEnded] = useState(false);
@@ -84,8 +94,16 @@ function Vowels({ view, record, send }: { view: VowelsView; record: VowelsRecord
                 key={i}
                 initial={ended ? { x: -24, opacity: 0 } : false}
                 animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: Math.min(i, 12) * 0.05, type: "spring", stiffness: 380, damping: 26 }}
-                className={cn("tile grid grid-cols-[1fr_1.15fr] items-center gap-2.5 px-3 py-2 leading-tight font-semibold shadow-none", d.right && "bg-lime")}
+                transition={{
+                  delay: Math.min(i, 12) * 0.05,
+                  type: "spring",
+                  stiffness: 380,
+                  damping: 26,
+                }}
+                className={cn(
+                  "tile grid grid-cols-[1fr_1.15fr] items-center gap-2.5 px-3 py-2 leading-tight font-semibold shadow-none",
+                  d.right && "bg-lime",
+                )}
               >
                 <span className="display">{d.text}</span>
                 <span>
@@ -116,7 +134,12 @@ function Vowels({ view, record, send }: { view: VowelsView; record: VowelsRecord
         <>
           <Clock left={left} seconds={SECONDS} low={LOW}>
             {phase === "play" && (
-              <motion.span key={view.right} initial={{ scale: 1.7 }} animate={{ scale: 1 }} aria-label={`${view.right} right`}>
+              <motion.span
+                key={view.right}
+                initial={{ scale: 1.7 }}
+                animate={{ scale: 1 }}
+                aria-label={`${view.right} right`}
+              >
                 {view.right}
               </motion.span>
             )}
@@ -185,7 +208,12 @@ function Letters({ text }: { text: string }) {
       {text.split(" ").map((block, b) => (
         <span key={b} aria-hidden className="inline-flex">
           {block.split("").map((letter, i) => (
-            <motion.span key={i} initial={{ y: -18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: at++ * 0.02, type: "spring", stiffness: 520, damping: 22 }}>
+            <motion.span
+              key={i}
+              initial={{ y: -18, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: at++ * 0.02, type: "spring", stiffness: 520, damping: 22 }}
+            >
               {letter}
             </motion.span>
           ))}

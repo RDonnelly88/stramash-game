@@ -19,7 +19,11 @@ export function dayFor(asked: unknown, now = today()) {
 const PAST_DAYS = 400;
 
 /** Earlier days a request sent, keyed by day number: only real days that have come round, the most recent first. */
-export function pastDays<T>(past: unknown, read: (record: unknown) => T | null, now = today()): Map<number, T> {
+export function pastDays<T>(
+  past: unknown,
+  read: (record: unknown) => T | null,
+  now = today(),
+): Map<number, T> {
   const days = new Map<number, T>();
   if (!past || typeof past !== "object") return days;
   const keys = Object.keys(past)
@@ -38,13 +42,17 @@ export function pastDays<T>(past: unknown, read: (record: unknown) => T | null, 
 export async function body(request: Request): Promise<Record<string, unknown> | null> {
   try {
     const json: unknown = await request.json();
-    return json && typeof json === "object" && !Array.isArray(json) ? (json as Record<string, unknown>) : null;
+    return json && typeof json === "object" && !Array.isArray(json)
+      ? (json as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
 }
 
-export const badRequest = () => Response.json({ error: "That request didn't make sense." }, { status: 400 });
+export const badRequest = () =>
+  Response.json({ error: "That request didn't make sense." }, { status: 400 });
 
 /** Every answer depends on the day and the player's own guesses, so none is kept by a browser or a CDN. */
-export const fresh = (data: unknown) => Response.json(data, { headers: { "Cache-Control": "no-store" } });
+export const fresh = (data: unknown) =>
+  Response.json(data, { headers: { "Cache-Control": "no-store" } });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+
 import { split } from "../lib/names";
 import { wallOn } from "../lib/server/schedule";
 import { today } from "./play";
@@ -7,7 +8,9 @@ const wall = wallOn(today());
 const clubs = wall.some((g) => g.t.startsWith("Clubs"));
 const tile = (page: Page, name: string) => {
   const { first, last } = clubs ? { first: "", last: name } : split(name);
-  return page.getByRole("main").getByRole("button", { name: first ? `${first} ${last}` : last, exact: true });
+  return page
+    .getByRole("main")
+    .getByRole("button", { name: first ? `${first} ${last}` : last, exact: true });
 };
 async function pick(page: Page, names: string[]) {
   for (const n of names) await tile(page, n).click();

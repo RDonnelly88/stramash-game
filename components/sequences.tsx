@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "motion/react";
+import { useState } from "react";
+
 import { Go, Quiet } from "@/components/button";
 import { CardSkeleton } from "@/components/card-skeleton";
 import { FullTime } from "@/components/full-time";
@@ -45,7 +46,9 @@ function Loaded({ day }: { day: number }) {
               <li key={i}>
                 <p className="mb-1.5 flex items-baseline justify-between gap-3">
                   <span className="display text-xl">{q.player}</span>
-                  <span className="font-semibold">{q.state === "right" ? points(q.points) : "Missed"}</span>
+                  <span className="font-semibold">
+                    {q.state === "right" ? points(q.points) : "Missed"}
+                  </span>
                 </p>
                 <Clubs question={q} turning={ended && i === view.questions.length - 1} small />
               </li>
@@ -53,7 +56,15 @@ function Loaded({ day }: { day: number }) {
           </ol>
         }
       >
-        <FullTime game="sequences" day={view.day} score={view.score} rows={sequencesSquares(view)} history={view.history} fresh={ended} perfect={view.score === MAX} />
+        <FullTime
+          game="sequences"
+          day={view.day}
+          score={view.score}
+          rows={sequencesSquares(view)}
+          history={view.history}
+          fresh={ended}
+          perfect={view.score === MAX}
+        />
       </GameCard>
     );
 
@@ -92,7 +103,12 @@ function Loaded({ day }: { day: number }) {
             <span className="display text-xl">
               {at + 1} of {QUESTIONS}
             </span>
-            <motion.span key={`${at} ${q.points}`} initial={moved ? { scale: 1.35 } : false} animate={{ scale: 1 }} className="display rounded-full border-2 border-ink bg-lime px-3.5 py-1 text-lg">
+            <motion.span
+              key={`${at} ${q.points}`}
+              initial={moved ? { scale: 1.35 } : false}
+              animate={{ scale: 1 }}
+              className="display rounded-full border-2 border-ink bg-lime px-3.5 py-1 text-lg"
+            >
               {points(q.points)}
             </motion.span>
           </p>
@@ -108,7 +124,12 @@ function Loaded({ day }: { day: number }) {
             key={at}
             names={SCOTTISH}
             // Those on the board, and those already tried
-            taken={new Set([...q.clubs.flatMap((c) => c.name ?? []), ...record.goes.slice(record.goes.length - q.goes).flatMap((g) => g ?? [])])}
+            taken={
+              new Set([
+                ...q.clubs.flatMap((c) => c.name ?? []),
+                ...record.goes.slice(record.goes.length - q.goes).flatMap((g) => g ?? []),
+              ])
+            }
             least={2}
             label="Which Scottish club?"
             placeholder="Which Scottish club?"
@@ -145,7 +166,15 @@ function Loaded({ day }: { day: number }) {
 }
 
 /** A career from the top down, the club to name last. A club turns over as it's shown. */
-function Clubs({ question, turning, small }: { question: Question; turning: boolean; small?: boolean }) {
+function Clubs({
+  question,
+  turning,
+  small,
+}: {
+  question: Question;
+  turning: boolean;
+  small?: boolean;
+}) {
   const last = question.clubs.length - 1;
   return (
     <ol className="flex flex-col gap-2 [perspective:700px]">
@@ -159,7 +188,10 @@ function Clubs({ question, turning, small }: { question: Question; turning: bool
             "tile flex items-center justify-between gap-3 px-3.5",
             small ? "min-h-10 py-1.5" : "min-h-14 py-2",
             !c.name && i !== last && "border-dashed bg-white/35 shadow-none",
-            i === last && (question.state === "right" ? "bg-lime" : question.state === "open" && "bg-ink text-white"),
+            i === last &&
+              (question.state === "right"
+                ? "bg-lime"
+                : question.state === "open" && "bg-ink text-white"),
           )}
         >
           <span className={cn("display", small ? "text-lg" : "text-[clamp(20px,5.8vw,25px)]")}>

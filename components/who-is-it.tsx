@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "motion/react";
+import { useState } from "react";
+
 import { Quiet } from "@/components/button";
 import { CardSkeleton } from "@/components/card-skeleton";
 import { FullTime } from "@/components/full-time";
@@ -68,7 +69,11 @@ function Loaded({ day }: { day: number }) {
         ) : (
           <ol className="flex flex-col gap-4">
             {view.lines.toReversed().map((line) => (
-              <motion.li layout key={line.id} transition={{ type: "spring", stiffness: 500, damping: 34 }}>
+              <motion.li
+                layout
+                key={line.id}
+                transition={{ type: "spring", stiffness: 500, damping: 34 }}
+              >
                 <p className="display mb-1.5 text-xl">{line.id}</p>
                 <Clues clues={line.clues} turning={line.id === turned} />
               </motion.li>
@@ -78,7 +83,15 @@ function Loaded({ day }: { day: number }) {
       }
     >
       {view.over ? (
-        <FullTime game="who" day={view.day} score={view.found ? view.lines.length : null} rows={whoSquares(view)} history={view.history} fresh={ended} perfect={view.found}>
+        <FullTime
+          game="who"
+          day={view.day}
+          score={view.found ? view.lines.length : null}
+          rows={whoSquares(view)}
+          history={view.history}
+          fresh={ended}
+          perfect={view.found}
+        >
           <p className="text-lg font-semibold">
             {view.answer!.name}, {view.answer!.club}.
           </p>
@@ -88,7 +101,10 @@ function Loaded({ day }: { day: number }) {
           <NameBox
             names={names}
             taken={new Set(record.guesses)}
-            others={{ names: squads.length ? notInSquadOn(day, everyone, squads) : [], why: "Not in a Premiership squad now." }}
+            others={{
+              names: squads.length ? notInSquadOn(day, everyone, squads) : [],
+              why: "Not in a Premiership squad now.",
+            }}
             least={2}
             label="Name a player"
             placeholder="Name a player"
@@ -119,7 +135,10 @@ function Clues({ clues, turning }: { clues: Clue[]; turning: boolean }) {
           initial={turning ? { rotateX: -100, opacity: 0 } : false}
           animate={{ rotateX: 0, opacity: 1 }}
           transition={{ delay: i * FLIP, type: "spring", stiffness: 260, damping: 16 }}
-          className={cn("tile display grid min-h-[54px] content-center px-px py-1 text-center text-[clamp(13px,3.6vw,18px)] break-words", FACE[c.state])}
+          className={cn(
+            "tile display grid min-h-[54px] content-center px-px py-1 text-center text-[clamp(13px,3.6vw,18px)] break-words",
+            FACE[c.state],
+          )}
         >
           <span>
             {c.value}

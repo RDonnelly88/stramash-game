@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Download, Share2 } from "lucide-react";
+import { useState } from "react";
+
 import { Go, Quiet } from "@/components/button";
 import { drawCard, type Card } from "@/lib/share-card";
 
@@ -22,7 +23,11 @@ export function ShareButton({ text }: { text: () => string }) {
   return (
     <>
       <Go onClick={share}>
-        {copied ? <Check className="size-5" aria-hidden /> : <Share2 className="size-5" aria-hidden />}
+        {copied ? (
+          <Check className="size-5" aria-hidden />
+        ) : (
+          <Share2 className="size-5" aria-hidden />
+        )}
         {copied ? "Copied" : "Share"}
       </Go>
       <output className="sr-only">{copied ? "Copied to the clipboard" : ""}</output>

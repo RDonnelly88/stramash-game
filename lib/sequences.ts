@@ -34,10 +34,19 @@ export type SequencesView = {
 export function readSequences(value: unknown): SequencesRecord | null {
   if (!value || typeof value !== "object") return null;
   const { goes } = value as Record<string, unknown>;
-  if (!Array.isArray(goes) || goes.length > QUESTIONS * POINTS.length || !goes.every((g) => g === null || (typeof g === "string" && g.length <= 40))) return null;
+  if (
+    !Array.isArray(goes) ||
+    goes.length > QUESTIONS * POINTS.length ||
+    !goes.every((g) => g === null || (typeof g === "string" && g.length <= 40))
+  )
+    return null;
   return { goes };
 }
 
 /** A row for each question: a blank for every go that didn't do it, then the one that did. */
 export const sequencesSquares = (view: SequencesView): Square[][] =>
-  view.questions.map((q) => Array.from({ length: q.goes }, (_, i): Square => (q.state === "right" && i === q.goes - 1 ? "right" : "wrong")));
+  view.questions.map((q) =>
+    Array.from({ length: q.goes }, (_, i): Square =>
+      q.state === "right" && i === q.goes - 1 ? "right" : "wrong",
+    ),
+  );

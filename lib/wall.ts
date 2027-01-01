@@ -24,7 +24,13 @@ export type WallRecord = {
   links: boolean[];
 };
 
-export type WallGroup = { tiles: number[]; found: boolean; link?: string; had?: boolean; hidden?: string[] };
+export type WallGroup = {
+  tiles: number[];
+  found: boolean;
+  link?: string;
+  had?: boolean;
+  hidden?: string[];
+};
 
 export type WallView = {
   day: number;
@@ -45,8 +51,19 @@ export type WallView = {
 export function readWall(value: unknown): WallRecord | null {
   if (!value || typeof value !== "object") return null;
   const { started, fours, stopped, took, shown, links } = value as Record<string, unknown>;
-  if (!Array.isArray(fours) || fours.length > MOST || !Array.isArray(links) || links.length > 4 || !links.every((l) => typeof l === "boolean")) return null;
-  const four = (f: unknown) => Array.isArray(f) && f.length === 4 && new Set(f).size === 4 && f.every((t) => Number.isInteger(t) && t >= 0 && t < TILES);
+  if (
+    !Array.isArray(fours) ||
+    fours.length > MOST ||
+    !Array.isArray(links) ||
+    links.length > 4 ||
+    !links.every((l) => typeof l === "boolean")
+  )
+    return null;
+  const four = (f: unknown) =>
+    Array.isArray(f) &&
+    f.length === 4 &&
+    new Set(f).size === 4 &&
+    f.every((t) => Number.isInteger(t) && t >= 0 && t < TILES);
   if (!fours.every(four)) return null;
   return {
     fours,

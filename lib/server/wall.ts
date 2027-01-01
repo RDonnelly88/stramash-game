@@ -15,19 +15,26 @@ export function wallView(day: number, record: WallRecord): WallView | null {
   const groups = wallOn(day);
   const tiles = tilesOn(day);
   const clubs = groups.some((g) => g.t.startsWith("Clubs"));
-  if (record.started === undefined) return { day, phase: "ready", tiles: [], clubs, groups: [], found: 0, lives: LIVES, score: 0 };
+  if (record.started === undefined)
+    return { day, phase: "ready", tiles: [], clubs, groups: [], found: 0, lives: LIVES, score: 0 };
 
   const found: number[] = [];
   let lives = LIVES;
   let last: number | undefined;
   for (const four of record.fours) {
     // Nothing is picked after the last group's in or the last life's gone, nor from a group that's in
-    if (found.length === groups.length || lives === 0 || four.some((t) => found.includes(tiles[t].group))) return null;
+    if (
+      found.length === groups.length ||
+      lives === 0 ||
+      four.some((t) => found.includes(tiles[t].group))
+    )
+      return null;
     last = Math.max(...groups.map((_, g) => four.filter((t) => tiles[t].group === g).length));
     if (last === 4) {
       found.push(tiles[four[0]].group);
       // Three in leaves the fourth with nothing else it could be
-      if (found.length === groups.length - 1) found.push(groups.findIndex((_, g) => !found.includes(g)));
+      if (found.length === groups.length - 1)
+        found.push(groups.findIndex((_, g) => !found.includes(g)));
     } else if (found.length > 1) lives--;
   }
 
@@ -44,7 +51,8 @@ export function wallView(day: number, record: WallRecord): WallView | null {
     clubs,
     groups: shown.map((g, i) => {
       // A link is sent once it's been asked for, and with the rest at the end
-      const told = !playing && (i < record.links.length || (i === record.links.length && record.shown));
+      const told =
+        !playing && (i < record.links.length || (i === record.links.length && record.shown));
       const members = [...tiles.keys()].filter((t) => tiles[t].group === g);
       return {
         tiles: members,

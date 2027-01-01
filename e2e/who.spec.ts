@@ -1,12 +1,18 @@
 import { expect, test } from "@playwright/test";
+
 import { squadOn } from "../lib/server/data";
 import { whoOn } from "../lib/server/schedule";
 import { name, today } from "./play";
 
 const answer = squadOn(today()).find((p) => p.id === whoOn(today()))!;
-const others = squadOn(today()).filter((p) => p !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id));
+const others = squadOn(today()).filter(
+  (p) => p !== answer && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p.id),
+);
 
-test("a guess is marked, kept over a reload, and the right one ends the day", async ({ page, context }) => {
+test("a guess is marked, kept over a reload, and the right one ends the day", async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await expect(page.getByText("8 guesses left")).toBeVisible();

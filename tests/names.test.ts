@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
+
 import { fold, idOf, longest, slips, split, suggest } from "@/lib/names";
 
-const PEOPLE = [{ n: "Tomáš Černý" }, { n: "Gary Mackay-Steven" }, { n: "Ben Williamson", h: "midfielder" }, { n: "Ben Williamson", h: "defender" }, { n: "Bob McHugh", k: "robert mchugh" }];
-const found = (typed: string, taken: string[] = []) => suggest(PEOPLE, typed, 3, new Set(taken)).map(idOf);
+const PEOPLE = [
+  { n: "Tomáš Černý" },
+  { n: "Gary Mackay-Steven" },
+  { n: "Ben Williamson", h: "midfielder" },
+  { n: "Ben Williamson", h: "defender" },
+  { n: "Bob McHugh", k: "robert mchugh" },
+];
+const found = (typed: string, taken: string[] = []) =>
+  suggest(PEOPLE, typed, 3, new Set(taken)).map(idOf);
 
 describe("names", () => {
   it("are read without accents, capitals or punctuation", () => {
@@ -33,8 +41,13 @@ describe("suggestions", () => {
   it("wait for enough letters", () => expect(found("ce")).toEqual([]));
 
   it("tell two men of one name apart, and drop one who's taken", () => {
-    expect(found("williamson")).toEqual(["Ben Williamson (midfielder)", "Ben Williamson (defender)"]);
-    expect(found("williamson", ["Ben Williamson (midfielder)"])).toEqual(["Ben Williamson (defender)"]);
+    expect(found("williamson")).toEqual([
+      "Ben Williamson (midfielder)",
+      "Ben Williamson (defender)",
+    ]);
+    expect(found("williamson", ["Ben Williamson (midfielder)"])).toEqual([
+      "Ben Williamson (defender)",
+    ]);
   });
 });
 

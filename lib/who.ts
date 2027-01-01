@@ -27,8 +27,14 @@ export type WhoView = {
 export function readWho(value: unknown): WhoRecord | null {
   if (!value || typeof value !== "object") return null;
   const { guesses, ended } = value as Record<string, unknown>;
-  if (!Array.isArray(guesses) || guesses.length > GUESSES || !guesses.every((g) => typeof g === "string" && g.length <= 80)) return null;
+  if (
+    !Array.isArray(guesses) ||
+    guesses.length > GUESSES ||
+    !guesses.every((g) => typeof g === "string" && g.length <= 80)
+  )
+    return null;
   return { guesses, ...(ended === true && { ended }) };
 }
 
-export const whoSquares = (view: WhoView): Square[][] => view.lines.map((l) => l.clues.map((c) => c.state));
+export const whoSquares = (view: WhoView): Square[][] =>
+  view.lines.map((l) => l.clues.map((c) => c.state));

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { dayStore } from "@/lib/day-store";
 import { lateDays, markLate, readLate } from "@/lib/late";
 import { STORES } from "@/lib/stores";
@@ -73,7 +74,10 @@ describe("the days caught up on", () => {
   });
 
   it("are nothing that isn't a list of real days", () => {
-    for (const raw of [null, "not json", "[1, 2]", "3"]) expect(readLate(raw), String(raw)).toEqual({});
-    expect(readLate(JSON.stringify({ grid: "2", who: [0, 1.5, -3, "4", 7] }))).toEqual({ who: [7] });
+    for (const raw of [null, "not json", "[1, 2]", "3"])
+      expect(readLate(raw), String(raw)).toEqual({});
+    expect(readLate(JSON.stringify({ grid: "2", who: [0, 1.5, -3, "4", 7] }))).toEqual({
+      who: [7],
+    });
   });
 });

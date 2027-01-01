@@ -1,4 +1,5 @@
 import { useSearchParams } from "next/navigation";
+
 import { useToday } from "@/hooks/use-today";
 
 /**

@@ -30,10 +30,24 @@ export function readGrid(value: unknown): GridRecord | null {
   const { shots, ended } = value as Record<string, unknown>;
   if (!Array.isArray(shots) || shots.length > SHOTS) return null;
   const ok = shots.every(
-    (s) => s && typeof s === "object" && Number.isInteger(s.square) && s.square >= 0 && s.square < SQUARES && typeof s.player === "string" && s.player.length <= 80,
+    (s) =>
+      s &&
+      typeof s === "object" &&
+      Number.isInteger(s.square) &&
+      s.square >= 0 &&
+      s.square < SQUARES &&
+      typeof s.player === "string" &&
+      s.player.length <= 80,
   );
-  return ok ? { shots: shots.map((s) => ({ square: s.square, player: s.player })), ...(ended === true && { ended }) } : null;
+  return ok
+    ? {
+        shots: shots.map((s) => ({ square: s.square, player: s.player })),
+        ...(ended === true && { ended }),
+      }
+    : null;
 }
 
 export const gridSquares = (view: GridView): Square[][] =>
-  view.rows.map((_, r) => view.squares.slice(r * SIZE, r * SIZE + SIZE).map((s) => (s.player ? "right" : "wrong")));
+  view.rows.map((_, r) =>
+    view.squares.slice(r * SIZE, r * SIZE + SIZE).map((s) => (s.player ? "right" : "wrong")),
+  );

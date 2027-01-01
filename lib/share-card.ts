@@ -2,12 +2,29 @@ import type { Square } from "./squares";
 
 const SIZE = 1080;
 const INK = "#1b1035";
-const FILL: Record<Square, string> = { right: "#c9f24b", near: "#ffb300", wrong: "#ffffff", one: "#c9f24b", two: "#ffe14d", three: "#d3bcff", four: "#8ff0e4" };
+const FILL: Record<Square, string> = {
+  right: "#c9f24b",
+  near: "#ffb300",
+  wrong: "#ffffff",
+  one: "#c9f24b",
+  two: "#ffe14d",
+  three: "#d3bcff",
+  four: "#8ff0e4",
+};
 
 export type Card = { day: number; title: string; result: string; rows: Square[][] };
 
 /** A box with the page's thick outline and hard shadow. */
-function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number, fill: string, drop: number) {
+function box(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  fill: string,
+  drop: number,
+) {
   for (const [dx, dy, colour] of [
     [drop, drop, INK],
     [0, 0, fill],
@@ -26,7 +43,9 @@ export async function drawCard({ day, title, result, rows }: Card): Promise<Blob
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const face = getComputedStyle(document.documentElement).getPropertyValue("--font-display-face").trim() || "sans-serif";
+  const face =
+    getComputedStyle(document.documentElement).getPropertyValue("--font-display-face").trim() ||
+    "sans-serif";
   await document.fonts.load(`100px ${face}`).catch(() => {});
 
   const glow = ctx.createRadialGradient(SIZE / 2, 0, 0, SIZE / 2, 0, SIZE * 0.9);
@@ -62,9 +81,26 @@ export async function drawCard({ day, title, result, rows }: Card): Promise<Blob
   const across = Math.max(...rows.map((r) => r.length), 1);
   const room = { w: SIZE - 276, h: 400 };
   const gap = 14;
-  const side = Math.min(120, (room.w - gap * (across - 1)) / across, (room.h - gap * (rows.length - 1)) / Math.max(rows.length, 1));
+  const side = Math.min(
+    120,
+    (room.w - gap * (across - 1)) / across,
+    (room.h - gap * (rows.length - 1)) / Math.max(rows.length, 1),
+  );
   ctx.lineWidth = Math.max(4, side / 16);
-  rows.forEach((row, r) => row.forEach((s, c) => box(ctx, 130 + c * (side + gap), 550 + r * (side + gap), side, side, side / 5, FILL[s], side / 14)));
+  rows.forEach((row, r) =>
+    row.forEach((s, c) =>
+      box(
+        ctx,
+        130 + c * (side + gap),
+        550 + r * (side + gap),
+        side,
+        side,
+        side / 5,
+        FILL[s],
+        side / 14,
+      ),
+    ),
+  );
 
   return new Promise((done) => canvas.toBlob(done, "image/png"));
 }

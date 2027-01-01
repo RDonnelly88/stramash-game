@@ -13,7 +13,11 @@ export function ageOn(born: string, date: string) {
 }
 
 function clues(guess: SquadPlayer, answer: SquadPlayer, date: string): Clue[] {
-  const word = (label: Clue["label"], a: string, b: string): Clue => ({ label, value: a, state: a === b ? "right" : "wrong" });
+  const word = (label: Clue["label"], a: string, b: string): Clue => ({
+    label,
+    value: a,
+    state: a === b ? "right" : "wrong",
+  });
   const number = (label: Clue["label"], a: number, b: number, close: number): Clue => ({
     label,
     value: String(a),
@@ -24,7 +28,9 @@ function clues(guess: SquadPlayer, answer: SquadPlayer, date: string): Clue[] {
     word("club", guess.club, answer.club),
     word("role", guess.role, answer.role),
     word("nation", guess.nation, answer.nation),
-    guess.born ? number("age", ageOn(guess.born, date), ageOn(answer.born, date), 2) : { label: "age", value: "?", state: "wrong" },
+    guess.born
+      ? number("age", ageOn(guess.born, date), ageOn(answer.born, date), 2)
+      : { label: "age", value: "?", state: "wrong" },
     number("no.", guess.shirt, answer.shirt, 5),
   ];
 }

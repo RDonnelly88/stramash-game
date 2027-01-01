@@ -20,17 +20,33 @@ export type VowelsView = {
 export function readVowels(value: unknown): VowelsRecord | null {
   if (!value || typeof value !== "object") return null;
   const { started, said, stopped } = value as Record<string, unknown>;
-  if (!Array.isArray(said) || said.length > MOST || !said.every((s) => s === null || (typeof s === "string" && s.length <= 80))) return null;
-  return { said, ...(typeof started === "number" && { started }), ...(stopped === true && { stopped }) };
+  if (
+    !Array.isArray(said) ||
+    said.length > MOST ||
+    !said.every((s) => s === null || (typeof s === "string" && s.length <= 80))
+  )
+    return null;
+  return {
+    said,
+    ...(typeof started === "number" && { started }),
+    ...(stopped === true && { stopped }),
+  };
 }
 
 /** The letters of an answer, run together. "And" goes, so "Ibrox and Rangers" and "Ibrox Rangers" are one answer. */
-const letters = (text: string) => fold(text).replace(/\band\b/g, " ").replace(/ /g, "");
+const letters = (text: string) =>
+  fold(text)
+    .replace(/\band\b/g, " ")
+    .replace(/ /g, "");
 
-export const consonants = (text: string) => letters(text).replace(/[aeiou]/g, "").toUpperCase();
+export const consonants = (text: string) =>
+  letters(text)
+    .replace(/[aeiou]/g, "")
+    .toUpperCase();
 
 /** Who or what a clue is about, so a ground is the same ground with its club beside it or without. */
-export const subject = (theme: string, answer: string) => (/^(Ground|Player) and club/.test(theme) ? answer.slice(0, answer.lastIndexOf(" and ")) : answer);
+export const subject = (theme: string, answer: string) =>
+  /^(Ground|Player) and club/.test(theme) ? answer.slice(0, answer.lastIndexOf(" and ")) : answer;
 
 /** Right if it's what was meant: a long name is allowed a slip or two of the thumb. */
 export function says(typed: string, answer: string) {
@@ -43,5 +59,7 @@ export function says(typed: string, answer: string) {
 /** Everything they were shown, eight to a row. */
 export function vowelsSquares(view: VowelsView): Square[][] {
   const marks = view.done.map((d): Square => (d.right ? "right" : "wrong"));
-  return Array.from({ length: Math.ceil(marks.length / 8) }, (_, r) => marks.slice(r * 8, r * 8 + 8));
+  return Array.from({ length: Math.ceil(marks.length / 8) }, (_, r) =>
+    marks.slice(r * 8, r * 8 + 8),
+  );
 }

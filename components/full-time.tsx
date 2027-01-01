@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+
 import { Confetti } from "@/components/confetti";
 import { CardButton, ShareButton } from "@/components/share-buttons";
 import { StatRow } from "@/components/stat-row";
@@ -40,7 +41,9 @@ export function FullTime({
   const { late } = usePlayDay();
   const left = useCountdown();
   // Taken as it ended: counted to today, whichever day was played
-  const [record] = useState(() => stats(game, byDay(history), dayNumber(londonDate(new Date())), lateDays(game)));
+  const [record] = useState(() =>
+    stats(game, byDay(history), dayNumber(londonDate(new Date())), lateDays(game)),
+  );
   const next = GAMES[GAME_KEYS[(GAME_KEYS.indexOf(game) + 1) % GAME_KEYS.length]];
   const query = late ? `?day=${day}` : "";
   return (
@@ -50,19 +53,33 @@ export function FullTime({
         initial={fresh ? { scale: 1.5, rotate: -8, opacity: 0 } : false}
         animate={{ scale: 1, rotate: -2, opacity: 1 }}
         transition={{ type: "spring", stiffness: 420, damping: 17 }}
-        className={cn("display self-start rounded-2xl border-3 border-ink px-5 pt-2.5 pb-3 text-5xl text-ink shadow-[4px_5px_0_var(--ink)]", perfect ? "bg-lime" : "bg-pink")}
+        className={cn(
+          "display self-start rounded-2xl border-3 border-ink px-5 pt-2.5 pb-3 text-5xl text-ink shadow-[4px_5px_0_var(--ink)]",
+          perfect ? "bg-lime" : "bg-pink",
+        )}
       >
         {result(score)}
       </motion.p>
       {children}
       <div className="flex flex-wrap items-center gap-1">
-        <ShareButton text={() => shareGame(game, day, score, emoji(rows), shareLink(window.location.origin, href, day))} />
+        <ShareButton
+          text={() =>
+            shareGame(game, day, score, emoji(rows), shareLink(window.location.origin, href, day))
+          }
+        />
         <CardButton card={{ day, title, result: result(score), rows }} />
       </div>
       <StatRow stats={record} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <Link href={`${next.href}${query}`} className="display group inline-flex min-h-11 items-center gap-1.5 text-[19px]">
-          {next.title} <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
+        <Link
+          href={`${next.href}${query}`}
+          className="display group inline-flex min-h-11 items-center gap-1.5 text-[19px]"
+        >
+          {next.title}{" "}
+          <ArrowRight
+            className="size-5 transition-transform group-hover:translate-x-1"
+            aria-hidden
+          />
         </Link>
         {!late && (
           <p className="text-sm font-medium text-muted">

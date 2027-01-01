@@ -1,12 +1,23 @@
 /** Sequences, on the server: a club goes out only when it's been earned or asked for. */
-import { POINTS, readSequences, type Question, type SequencesRecord, type SequencesView } from "../sequences";
+import {
+  POINTS,
+  readSequences,
+  type Question,
+  type SequencesRecord,
+  type SequencesView,
+} from "../sequences";
 import { pastDays } from "./day";
 import { sequencesOn, type Career } from "./schedule";
 
 /** How many clubs can be seen before the one to name. */
 const CLUES = 3;
 
-const years = ([, from, to]: Career["c"][number]) => (to === null ? `${from}–` : to === from ? String(from) : `${from}–${String(to).slice(from < 2000 && to >= 2000 ? 0 : 2)}`);
+const years = ([, from, to]: Career["c"][number]) =>
+  to === null
+    ? `${from}–`
+    : to === from
+      ? String(from)
+      : `${from}–${String(to).slice(from < 2000 && to >= 2000 ? 0 : 2)}`;
 
 /** One question as its goes leave it, and how many of the goes it used. */
 function question({ p, c }: Career, goes: (string | null)[]): Question {
