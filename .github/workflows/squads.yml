@@ -32,7 +32,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx next typegen
       - name: Fetch the squads
         run: python3 pipeline/refresh_squads.py
       - name: Deal again the days whose answer has left
@@ -67,6 +66,7 @@ jobs:
   merge:
     needs: [refresh, test]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: write
