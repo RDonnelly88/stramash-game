@@ -63,8 +63,15 @@ jobs:
     with:
       ref: ${{ needs.refresh.outputs.sha }}
 
+  browser:
+    needs: refresh
+    if: needs.refresh.outputs.sha
+    uses: ./.github/workflows/browser.yml
+    with:
+      ref: ${{ needs.refresh.outputs.sha }}
+
   merge:
-    needs: [refresh, test]
+    needs: [refresh, test, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

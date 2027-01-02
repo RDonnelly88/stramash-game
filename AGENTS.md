@@ -16,7 +16,7 @@ The [README](README.md) says what it is, how to run it, and how the data's made 
 - **The server says what day it is**, from the date in Scotland.
 - **A day that's been played never changes.** `npm run schedule` deals only the days still to come. Run it after anything that changes a draw.
 - **The browser keeps what somebody did each day**, and stats and streaks are worked out from that. Don't rename a key it's kept under.
-- **Transfers arrive by themselves** on Mondays and Fridays (`.github/workflows/squads.yml`). That job merges its own pull request once `ci.yml` passes, so what `ci.yml` checks is all that stands in front of the live site.
+- **Transfers arrive by themselves** on Mondays and Fridays (`.github/workflows/squads.yml`). That job merges its own pull request once `ci.yml` and `browser.yml` pass, so what they check is all that stands in front of the live site.
 - **`vercel.json` names every build step.** The Vercel project was set up for a site with nothing to build, so without them it puts an empty site live and calls it a success.
 - **Be polite to Wikipedia.** `pipeline/wp.py` asks for one thing at a time and waits when told to.
 - **The Wikipedia credit in the footer stays.** The licence asks for it.
@@ -25,7 +25,7 @@ The [README](README.md) says what it is, how to run it, and how the data's made 
 
 They're all kept alike, so this part's the same in each. Change it in one and change it in the rest.
 
-- **`npm run check` has to pass**: types, lint, formatting, dead code and unit tests. CI runs it, then builds the site and runs the browser tests against the build (`npm run e2e`).
+- **`npm run check` has to pass**: types, lint, formatting, dead code and unit tests. CI runs it, and on a pull request it also builds the site and runs the browser tests against the build (`npm run e2e`).
 - **Something that compiles can still be wrong.** Look at any change people can see, on a phone-sized screen and in both light and dark.
 - **Anything fetched is React Query's.** The client's made in `components/providers.tsx`. Components and hooks never call `fetch`, which the linter checks, and never keep their own loading or failed state for something they asked for.
 - **Movement is Motion's**, from `motion/react`: anything that comes, goes, slides or changes. Use the transitions in `lib/motion.ts` before writing another. CSS keeps only what never stops, and small hover and press effects.
